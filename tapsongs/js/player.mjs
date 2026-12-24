@@ -6,20 +6,22 @@ const tone = new Tone(session.volume);
 const select = document.getElementById("song-select");
 const button = document.getElementById("sing");
 const restart = document.getElementById("restart");
+const minimal = document.body.classList.contains("minimal-page");
 let catalog;
 let sequence;
 let current = null;
 let sounding = false;
-setupVolume(tone, session);
+if (!minimal) setupVolume(tone, session);
 
 function render() {
-  const index = current ?? session.next;
+  const index = minimal && !sounding ? session.next : current ?? session.next;
   const item = sequence[index];
   document.getElementById("section-title").textContent = item.section;
-  document.getElementById("progress").textContent = `${index + 1} / ${sequence.length}`;
-  document.getElementById("next-note").textContent = `Siguiente: ${sequence[session.next].note}${session.next === 0 && current !== null ? " · Inicio" : ""}`;
   document.getElementById("button-note").textContent = sounding ? item.note : sequence[session.next].note;
   document.getElementById("button-hint").textContent = sounding ? "Suelta para silenciar" : "Mantén pulsado para cantar";
+  if (minimal) return;
+  document.getElementById("progress").textContent = `${index + 1} / ${sequence.length}`;
+  document.getElementById("next-note").textContent = `Siguiente: ${sequence[session.next].note}${session.next === 0 && current !== null ? " · Inicio" : ""}`;
   const carousel = document.getElementById("carousel");
   carousel.replaceChildren(...carouselFor(sequence, index).map(({ offset, item: entry }) => {
     const li = document.createElement("li");
@@ -55,7 +57,7 @@ function selectSong() {
   tone.stop();
   const song = catalog.songs.find((entry) => entry.id === session.songId);
   if (!song) session.songId = "";
-  select.value = session.songId;
+  if (select) select.value = session.songId;
   sequence = sequenceFor(song);
   if (session.next >= sequence.length) session.next = 0;
   current = null;
@@ -63,14 +65,14 @@ function selectSong() {
   render();
 }
 
-select.addEventListener("change", () => {
+select?.addEventListener("change", () => {
   session.songId = select.value;
   session.next = 0;
   selectSong();
   saveSession(session);
 });
 
-restart.addEventListener("click", () => {
+restart?.addEventListener("click", () => {
   release();
   tone.stop();
   session.next = 0;
@@ -79,19 +81,33 @@ restart.addEventListener("click", () => {
   render();
 });
 
+document.getElementById("return")?.addEventListener("click", () => {
+  release();
+  tone.stop();
+});
+
+function syncVolume() {
+  tone.setVolume(session.volume);
+  if (minimal) return;
+  document.getElementById("volume").value = String(session.volume);
+  document.getElementById("volume-value").value = `${session.volume}%`;
+}
+
 async function initialize() {
   button.disabled = true;
-  select.disabled = true;
-  restart.disabled = true;
+  if (select) select.disabled = true;
+  if (restart) restart.disabled = true;
   try {
     catalog = await loadCatalog();
-    select.replaceChildren();
-    select.add(new Option("Sin canción · Escala de do", ""));
-    for (const song of catalog.songs) select.add(new Option(song.title, song.id));
+    if (select) {
+      select.replaceChildren();
+      select.add(new Option("Sin canción · Escala de do", ""));
+      for (const song of catalog.songs) select.add(new Option(song.title, song.id));
+    }
     selectSong();
     button.disabled = false;
-    select.disabled = false;
-    restart.disabled = false;
+    if (select) select.disabled = false;
+    if (restart) restart.disabled = false;
   } catch (error) {
     reportError(new Error(`No se pudo cargar el repertorio: ${error.message} Abre Admin para importar o restaurar el JSON. Usa un servidor HTTP, no file://.`));
   }
@@ -105,10 +121,17 @@ window.addEventListener("storage", (event) => {
   } else if (event.key === SESSION_KEY) {
     const stored = loadSession();
     session.volume = stored.volume;
-    tone.setVolume(session.volume);
-    document.getElementById("volume").value = String(session.volume);
-    document.getElementById("volume-value").value = `${session.volume}%`;
+    syncVolume();
   }
+});
+
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  release();
+  tone.stop();
+  Object.assign(session, loadSession());
+  syncVolume();
+  void initialize();
 });
 
 void initialize();

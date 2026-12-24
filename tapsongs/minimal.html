@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#a6f0cd">
+  <title>TapSongs · Modo móvil</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/player.mjs"></script>
+</head>
+<body class="minimal-page">
+  <main class="minimal-layout" aria-label="Cantar en modo móvil">
+    <button id="sing" class="sing-button minimal-button" type="button" disabled aria-label="Mantén pulsado para tocar la siguiente nota">
+      <span id="song-title" class="minimal-song">Escala de do</span>
+      <span id="section-title" class="minimal-section">Escala</span>
+      <span id="button-note" class="big-note">DO4</span>
+      <span id="button-hint">Mantén pulsado para cantar</span>
+    </button>
+    <div class="minimal-controls">
+      <a id="return" class="minimal-return" href="index.html">Volver</a>
+      <p id="status" class="status" role="alert"></p>
+    </div>
+  </main>
+</body>
+</html>
