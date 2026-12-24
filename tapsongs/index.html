@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14243b">
+  <title>TapSongs · Cantar</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="player.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">TapSongs</a>
+    <nav aria-label="Principal">
+      <a href="index.html" aria-current="page">Cantar</a>
+      <a href="notes.html">Probar notas</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+  <main class="player">
+    <p class="eyebrow">Tu voz. Tu ritmo.</p>
+    <h1 id="song-title">Escala de do</h1>
+    <div class="toolbar">
+      <label for="song-select">Canción
+        <select id="song-select" disabled><option value="">Sin canción · Escala de do</option></select>
+      </label>
+      <button id="restart" type="button" disabled>Volver al principio</button>
+    </div>
+    <section class="score" aria-label="Seguimiento de notas">
+      <div class="score-heading">
+        <h2 id="section-title">Escala</h2>
+        <span id="progress">1 / 8</span>
+      </div>
+      <ol id="carousel" class="carousel" aria-label="Notas anteriores, actual y siguientes"></ol>
+      <p id="next-note" class="muted">Siguiente: DO4</p>
+    </section>
+    <button id="sing" class="sing-button" type="button" disabled aria-label="Mantén pulsado para tocar la siguiente nota">
+      <span id="button-note" class="big-note">DO4</span>
+      <span id="button-hint">Mantén pulsado para cantar</span>
+    </button>
+    <p class="help">Pulsa para avanzar. Mantén para escuchar. Suelta para silenciar.<br>También puedes usar espacio o Intro con el botón enfocado.</p>
+    <label class="volume" for="volume">Volumen
+      <input id="volume" type="range" min="0" max="100" value="35">
+      <output id="volume-value" for="volume">35%</output>
+    </label>
+    <p id="status" class="status" role="alert"></p>
+  </main>
+  <footer>Al terminar, la siguiente pulsación vuelve al inicio. Tu progreso se guarda en este navegador.</footer>
+</body>
+</html>

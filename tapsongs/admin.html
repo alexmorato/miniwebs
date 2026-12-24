@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14243b">
+  <title>TapSongs · Administrar canciones</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="admin.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">TapSongs</a>
+    <nav aria-label="Principal">
+      <a href="index.html">Cantar</a>
+      <a href="notes.html">Probar notas</a>
+      <a href="admin.html" aria-current="page">Admin</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">Tu repertorio</p>
+    <h1>Administrar canciones</h1>
+    <p class="help">Edita títulos, secciones y notas, sin letras. Guarda una copia local para cantar en este navegador.</p>
+    <p class="muted">Para compartir cambios, exporta el JSON y sustituye el archivo <code>songs.json</code> de la web. Esta página estática no puede modificar el archivo del servidor.</p>
+    <div class="toolbar">
+      <label for="edit-song">Canción <select id="edit-song"></select></label>
+      <button id="add-song" type="button">Nueva canción</button>
+      <button id="delete-song" class="danger" type="button">Eliminar canción</button>
+    </div>
+    <form id="editor">
+      <label for="edit-title">Título de la canción
+        <input id="edit-title" required maxlength="200">
+      </label>
+      <div id="sections" class="sections"></div>
+      <button id="add-section" type="button">Añadir sección</button>
+      <p class="help">Separa notas con espacios o comas. Ejemplo: <code>DO4 RE4 MI4 DO5 RE5</code>.<br>Octavas disponibles: 2 a 6. Sostenido: <code>DO#4</code>. Bemol: <code>REb4</code>. Cada pulsación toca una nota, incluidas las repetidas.</p>
+      <div class="actions">
+        <button id="save" class="primary" type="submit">Guardar en este navegador</button>
+        <button id="export" type="button">Exportar JSON</button>
+      </div>
+    </form>
+    <div class="import-panel">
+      <label for="import">Importar canciones desde JSON
+        <input id="import" type="file" accept=".json,application/json">
+      </label>
+      <button id="restore" class="danger" type="button">Restaurar canciones originales</button>
+    </div>
+    <p id="save-state" class="muted" aria-live="polite"></p>
+    <p id="status" class="status" role="alert"></p>
+  </main>
+  <footer>Los cambios locales solo están disponibles en este navegador y origen web.</footer>
+</body>
+</html>

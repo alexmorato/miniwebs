@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "songs": [
+    {
+      "id": "marimorena",
+      "title": "La Marimorena",
+      "sections": [
+        {
+          "id": "estribillo",
+          "title": "Estribillo",
+          "notes": [
+            "DO4", "DO4", "DO4", "RE4", "MI4", "MI4", "SOL4", "SOL4", "SOL4", "SOL4", "FA4", "RE4",
+            "FA4", "FA4", "MI4", "FA4", "SOL4", "LA4", "SOL4", "FA4", "MI4", "RE4", "RE4", "DO4"
+          ]
+        },
+        {
+          "id": "estrofa",
+          "title": "Estrofa",
+          "notes": [
+            "SOL4", "DO5", "DO5", "DO5", "DO5", "SI4", "RE5", "DO5",
+            "LA4", "SI4", "DO5", "RE5", "DO5", "SI4", "LA4", "SOL4",
+            "SOL4", "DO5", "SI4", "LA4", "SI4", "LA4", "SOL4",
+            "LA4", "SOL4", "SOL4", "SOL4", "SOL4", "FA4", "MI4", "RE4", "DO4"
+          ]
+        }
+      ]
+    }
+  ]
+}
