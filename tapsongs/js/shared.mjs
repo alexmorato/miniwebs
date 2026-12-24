@@ -1,6 +1,9 @@
 import { CATALOG_KEY, SESSION_KEY, DEFAULT_VOLUME, defaultSession, validateSession, validateCatalog, parseNote } from "./core.mjs";
 
 const MAX_GAIN = .8;
+export const TUNE_KEY = "tapsongs.tune.v1";
+export const DEFAULT_TUNE = "cuadrada";
+export const TUNES = ["senoidal", "triangular", "cuadrada", "sierra", "mixto", "campana"];
 
 export function reportError(error) {
   console.error("TapSongs:", error);
@@ -48,9 +51,33 @@ export function saveSession(session) {
   }
 }
 
+export function loadTune() {
+  try {
+    const stored = readStored(TUNE_KEY);
+    if (stored === null) return DEFAULT_TUNE;
+    if (!TUNES.includes(stored)) throw new Error("El sonido guardado no es válido. Selecciona otro sonido.");
+    return stored;
+  } catch (error) {
+    reportError(error);
+    return DEFAULT_TUNE;
+  }
+}
+
+export function saveTune(value) {
+  try {
+    if (!TUNES.includes(value)) throw new Error(`Sonido no válido: "${value}".`);
+    writeStored(TUNE_KEY, value);
+    return true;
+  } catch (error) {
+    reportError(error);
+    return false;
+  }
+}
+
 export class Tone {
-  constructor(volume = DEFAULT_VOLUME) {
+  constructor(volume = DEFAULT_VOLUME, tune = "senoidal") {
     this.volume = volume;
+    this.setTune(tune);
     this.context = null;
     this.voice = null;
     this.generation = 0;
@@ -66,34 +93,58 @@ export class Tone {
     if (this.context.state !== "running") await this.context.resume();
     if (generation !== this.generation) return false;
     if (this.context.state !== "running") throw new Error("No se pudo activar el audio. Vuelve a pulsar el botón.");
-    const oscillator = this.context.createOscillator();
     const gain = this.context.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0, this.context.currentTime);
-    gain.gain.linearRampToValueAtTime(this.volume / 100 * MAX_GAIN, this.context.currentTime + .02);
-    oscillator.connect(gain);
+    const now = this.context.currentTime;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(this.volume / 100 * MAX_GAIN, now + .02);
     gain.connect(this.context.destination);
-    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-    oscillator.start();
-    this.voice = { oscillator, gain };
+    const components = this.tune === "mixto"
+      ? [{ ratio: 1, weight: .7 }, { ratio: 2, weight: .2 }, { ratio: 3, weight: .1 }]
+      : this.tune === "campana"
+        ? [{ ratio: 1, weight: .7 }, { ratio: 2.01, weight: .2 }, { ratio: 3.98, weight: .1 }]
+        : [{ ratio: 1, weight: 1 }];
+    const types = { senoidal: "sine", triangular: "triangle", cuadrada: "square", sierra: "sawtooth", mixto: "sine", campana: "sine" };
+    let remaining = components.length;
+    const oscillators = components.map(({ ratio, weight }, index) => {
+      const oscillator = this.context.createOscillator();
+      const partGain = this.context.createGain();
+      oscillator.type = types[this.tune];
+      oscillator.frequency.value = frequency * ratio;
+      partGain.gain.setValueAtTime(weight, now);
+      if (this.tune === "campana") partGain.gain.setTargetAtTime(0, now + .02, index === 0 ? 2 : .8);
+      oscillator.connect(partGain);
+      partGain.connect(gain);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        partGain.disconnect();
+        if (--remaining === 0) gain.disconnect();
+      };
+      oscillator.start();
+      return oscillator;
+    });
+    this.voice = { oscillators, gain };
     return true;
   }
 
   stop() {
     this.generation++;
     if (!this.voice) return;
-    const { oscillator, gain } = this.voice;
+    const { oscillators, gain } = this.voice;
     const now = this.context.currentTime;
     gain.gain.cancelScheduledValues(now);
     gain.gain.setTargetAtTime(0, now, .008);
-    oscillator.stop(now + .04);
+    for (const oscillator of oscillators) oscillator.stop(now + .04);
     this.voice = null;
   }
 
   setVolume(value) {
     this.volume = value;
     if (this.voice) this.voice.gain.gain.setTargetAtTime(value / 100 * MAX_GAIN, this.context.currentTime, .02);
+  }
+
+  setTune(value) {
+    if (!TUNES.includes(value)) throw new Error(`Sonido no válido: "${value}".`);
+    this.tune = value;
   }
 }
 

@@ -11,6 +11,7 @@ No necesita backend, base de datos, frameworks ni archivos de audio. Las notas s
 La página [index.html](index.html) permite:
 
 - Seleccionar una canción del repertorio.
+- Elegir el sonido: cuadrada (por defecto), senoidal, triangular, diente de sierra, mixto o campana sintetizada.
 - Tocar la siguiente nota con un botón grande, pensado para móvil.
 - Mantener la nota con el dedo, el ratón o las teclas espacio/Intro cuando el botón tiene el foco.
 - Consultar el título de la canción, la sección actual y la posición en la secuencia.
@@ -35,8 +36,10 @@ Se pueden añadir parámetros a la URL de `index.html`:
 - `?song=marimorena` selecciona la canción por su `id` en el catálogo y la prepara desde la primera nota, conservando el volumen.
 - `?minimal` abre el modo móvil con la canción guardada en la sesión, o la escala si no hay ninguna.
 - `?song=marimorena&minimal` selecciona la canción y abre directamente el modo móvil. Otros ejemplos: `song=campanas-de-belen` y `song=noche-de-paz`.
+- `?tune=cuadrada` selecciona el sonido. Valores disponibles: `cuadrada`, `senoidal`, `triangular`, `sierra`, `mixto` y `campana`.
+- `?song=marimorena&tune=cuadrada&minimal` combina canción, sonido y modo móvil.
 
-`minimal` se activa por su presencia, independientemente de su valor. Sin parámetros se recupera la sesión habitual. Si el `id` no existe en el catálogo disponible (incluida la posible copia local), se muestra un error en Cantar y no se redirige. Si hay una copia local antigua, puede restaurarse el repertorio original desde Admin; exporta antes los cambios que quieras conservar. La canción y el volumen se guardan en este navegador; no se inicia audio automáticamente.
+`minimal` se activa por su presencia, independientemente de su valor. Sin parámetros se recupera la sesión habitual y el sonido guardado. Un sonido o `id` no válido muestra un error y no redirige. Si la canción no aparece porque existe una copia local antigua, puede restaurarse el repertorio original desde Admin; exporta antes los cambios que quieras conservar. La selección se guarda en este navegador; no se inicia audio automáticamente.
 
 ### Modo móvil mínimo
 
@@ -47,10 +50,10 @@ Desde Cantar, el enlace «Modo móvil» abre [minimal.html](minimal.html):
 - Mantener y soltar funciona igual que en Cantar, también con espacio/Intro.
 - El botón «Reiniciar» de la franja inferior silencia cualquier nota y prepara la primera nota de la canción, sin tocarla automáticamente.
 - El enlace «Volver» de la franja inferior regresa a Cantar, no retrocede una nota.
-- Se comparte la canción seleccionada, el repertorio local y el volumen, pero al entrar o recargar Modo móvil la canción empieza desde cero. No empieza a sonar automáticamente.
+- Se comparte la canción seleccionada, el repertorio local, el volumen y el sonido, pero al entrar o recargar Modo móvil la canción empieza desde cero. No empieza a sonar automáticamente.
 - El progreso se guarda después de cada nota y Cantar lo recupera al volver, también si el navegador restaura una página desde su caché de navegación. Volver a entrar en Modo móvil reinicia de nuevo la canción.
 
-La altura se adapta al área visible del navegador (`100dvh`) y se respetan las zonas seguras del móvil. No se solicita pantalla completa nativa. Para cambiar de canción o ajustar el volumen hay que volver a Cantar.
+La altura se adapta al área visible del navegador (`100dvh`) y se respetan las zonas seguras del móvil. No se solicita pantalla completa nativa. Para cambiar de canción, sonido o volumen hay que volver a Cantar.
 
 ### Administrar canciones
 
@@ -81,6 +84,8 @@ La página [notes.html](notes.html) muestra **60 notas**, agrupadas por octavas 
 
 Los bemoles se pueden introducir en el administrador, aunque la página de prueba representa las alturas equivalentes mediante sostenidos.
 
+Para comparar los seis sonidos, abre [test.html](test.html). Esta página usa el mismo motor, pero no cambia el sonido seleccionado para las canciones. La página Probar notas sigue usando una onda senoidal.
+
 ## Ejecutar la web
 
 Requisitos: un navegador moderno con módulos JavaScript, Web Audio y `localStorage`. Para desarrollo local puede utilizarse Python 3:
@@ -105,6 +110,7 @@ tapsongs\
   minimal.html
   admin.html
   notes.html
+  test.html
   songs.json
   readme.md
   css\
@@ -115,6 +121,7 @@ tapsongs\
     player.mjs
     admin.mjs
     notes.mjs
+    test.mjs
     core.test.mjs
     audio.test.mjs
     player.test.mjs
@@ -129,6 +136,7 @@ tapsongs\
 | [js/player.mjs](js/player.mjs) | Controlador compartido de Cantar y Modo móvil: avance, seguimiento, carga de canción y recuperación del progreso. |
 | [js/admin.mjs](js/admin.mjs) | Editor visual, validación, importación, exportación y restauración. |
 | [js/notes.mjs](js/notes.mjs) | Generación de los botones de prueba y lectura de frecuencias. |
+| [js/test.mjs](js/test.mjs) | Comparador de sonidos con nota y volumen independientes. |
 
 ## Formato de canciones
 
@@ -194,10 +202,10 @@ Se admiten `DO`, `RE`, `MI`, `FA`, `SOL`, `LA` y `SI`, con `#` o `b` opcionales 
 
 ### Audio sintetizado
 
-El motor compartido utiliza un `AudioContext`, un `OscillatorNode` de onda senoidal y un `GainNode`:
+El motor compartido utiliza un `AudioContext`, uno o varios `OscillatorNode` y nodos de ganancia. Las formas simples utilizan un oscilador; el sonido mixto y la campana combinan tres componentes. La campana se atenúa mientras se mantiene pulsada, a diferencia de los sonidos sostenidos.
 
 ```text
-OscillatorNode → GainNode → salida de audio del navegador
+OscillatorNode(s) → ganancia de cada componente → ganancia general → salida
 ```
 
 La nota se convierte en un número MIDI y su frecuencia se calcula con temperamento igual:
@@ -206,7 +214,7 @@ La nota se convierte en un número MIDI y su frecuencia se calcula con temperame
 frecuencia = 440 × 2 ^ ((midi - 69) / 12)
 ```
 
-El contexto se crea/activa al pulsar, para cumplir las restricciones del navegador sobre reproducción iniciada por el usuario. Cada nota utiliza un oscilador nuevo, por lo que las notas iguales consecutivas también se reatacan.
+El contexto se crea/activa al pulsar, para cumplir las restricciones del navegador sobre reproducción iniciada por el usuario. Cada nota utiliza osciladores nuevos, por lo que las notas iguales consecutivas también se reatacan.
 
 La entrada de volumen tiene una rampa de 20 ms. Al soltar se reduce suavemente la ganancia y se detiene el oscilador a los 40 ms, evitando cortes bruscos. Un contador de generación cancela los arranques pendientes si el usuario suelta antes de que se active el contexto de audio.
 
@@ -226,6 +234,7 @@ Se utilizan dos claves de `localStorage`:
 | --- | --- |
 | `tapsongs.catalog.v1` | Catálogo completo guardado desde el administrador. |
 | `tapsongs.session.v1` | `songId`, índice `next` de la próxima nota y `volume`. |
+| `tapsongs.tune.v1` | Sonido elegido en Cantar; si no existe se utiliza `cuadrada`. |
 
 La carga da prioridad al catálogo local. Si no existe, obtiene el repertorio de [songs.json](songs.json) mediante `fetch`. La URL se resuelve respecto al módulo con `import.meta.url`, por lo que funciona también al publicar la web en una subcarpeta.
 
@@ -233,7 +242,7 @@ El índice guardado corresponde a la **próxima** nota, no a una nota que deba s
 
 Los datos se comparten entre páginas del mismo origen, pero no entre dispositivos. Cambiar protocolo, dominio o puerto cambia el almacenamiento disponible. Borrar los datos del navegador puede eliminar el repertorio local y el progreso.
 
-Mediante el evento `storage`, Cantar y Modo móvil detectan cambios de catálogo realizados en otra pestaña y actualizan el repertorio; también recogen cambios de volumen. El evento `pageshow` recupera la sesión si el navegador restaura una página desde la caché de navegación, reiniciando la posición si se trata de Modo móvil. El administrador avisa si otra pestaña cambia el catálogo para evitar sobrescribirlo inadvertidamente. No hay sincronización del progreso en tiempo real entre pestañas.
+Mediante el evento `storage`, Cantar y Modo móvil detectan cambios de catálogo realizados en otra pestaña y actualizan el repertorio; también recogen cambios de volumen y sonido. El evento `pageshow` recupera la sesión si el navegador restaura una página desde la caché de navegación, reiniciando la posición si se trata de Modo móvil. El administrador avisa si otra pestaña cambia el catálogo para evitar sobrescribirlo inadvertidamente. No hay sincronización del progreso en tiempo real entre pestañas.
 
 ### Validación y errores
 

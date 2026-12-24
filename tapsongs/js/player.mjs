@@ -1,9 +1,10 @@
 import { SESSION_KEY, CATALOG_KEY, sequenceFor, nextIndex, carouselFor } from "./core.mjs";
-import { Tone, loadCatalog, loadSession, saveSession, reportError, bindHold, setupVolume } from "./shared.mjs";
+import { Tone, TUNE_KEY, TUNES, loadTune, saveTune, loadCatalog, loadSession, saveSession, reportError, bindHold, setupVolume } from "./shared.mjs";
 
 const session = loadSession();
-const tone = new Tone(session.volume);
+const tone = new Tone(session.volume, loadTune());
 const select = document.getElementById("song-select");
+const tuneSelect = document.getElementById("tune-select");
 const button = document.getElementById("sing");
 const restart = document.getElementById("restart");
 const minimal = document.body.classList.contains("minimal-page");
@@ -12,6 +13,7 @@ let sequence;
 let current = null;
 let sounding = false;
 if (!minimal) setupVolume(tone, session);
+if (tuneSelect) tuneSelect.value = tone.tune;
 
 function render() {
   const index = minimal && !sounding ? session.next : current ?? session.next;
@@ -72,6 +74,13 @@ select?.addEventListener("change", () => {
   saveSession(session);
 });
 
+tuneSelect?.addEventListener("change", () => {
+  release();
+  tone.stop();
+  tone.setTune(tuneSelect.value);
+  saveTune(tone.tune);
+});
+
 restart?.addEventListener("click", () => {
   release();
   tone.stop();
@@ -108,20 +117,30 @@ async function initialize(restartOnEntry = false, applyUrl = false) {
     const hasSong = params?.has("song") ?? false;
     const songId = params?.get("song");
     const songMissing = hasSong && !catalog.songs.some((song) => song.id === songId);
-    if (hasSong && !songMissing) {
+    const hasTune = params?.has("tune") ?? false;
+    const tune = params?.get("tune");
+    const tuneMissing = hasTune && !TUNES.includes(tune);
+    if (hasSong && !songMissing && !tuneMissing) {
       session.songId = songId;
       session.next = 0;
     }
+    if (hasTune && !songMissing && !tuneMissing) {
+      tone.setTune(tune);
+      if (tuneSelect) tuneSelect.value = tune;
+    }
     if (restartOnEntry) session.next = 0;
     selectSong();
-    const saved = restartOnEntry || (hasSong && !songMissing)
+    const saved = restartOnEntry || (hasSong && !songMissing && !tuneMissing)
       ? saveSession(session) : true;
+    const tuneSaved = hasTune && !songMissing && !tuneMissing ? saveTune(tone.tune) : true;
     button.disabled = false;
     if (select) select.disabled = false;
     if (restart) restart.disabled = false;
     if (songMissing) {
       reportError(new Error(`No se encontró la canción "${songId}" en el repertorio disponible.`));
-    } else if (params?.has("minimal") && saved) {
+    } else if (tuneMissing) {
+      reportError(new Error(`Sonido no válido: "${tune}". Opciones: ${TUNES.join(", ")}.`));
+    } else if (params?.has("minimal") && saved && tuneSaved) {
       window.location.replace("minimal.html");
     }
   } catch (error) {
@@ -133,7 +152,16 @@ window.addEventListener("storage", (event) => {
   if (event.key === CATALOG_KEY || event.key === null) {
     release();
     tone.stop();
+    if (event.key === null) {
+      tone.setTune(loadTune());
+      if (tuneSelect) tuneSelect.value = tone.tune;
+    }
     void initialize();
+  } else if (event.key === TUNE_KEY) {
+    release();
+    tone.stop();
+    tone.setTune(loadTune());
+    if (tuneSelect) tuneSelect.value = tone.tune;
   } else if (event.key === SESSION_KEY) {
     const stored = loadSession();
     session.volume = stored.volume;
@@ -146,6 +174,8 @@ window.addEventListener("pageshow", (event) => {
   release();
   tone.stop();
   Object.assign(session, loadSession());
+  tone.setTune(loadTune());
+  if (tuneSelect) tuneSelect.value = tone.tune;
   syncVolume();
   void initialize(minimal);
 });

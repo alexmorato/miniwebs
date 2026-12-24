@@ -63,6 +63,7 @@ async function openPlayer(t, search, { failSave = false } = {}) {
     elements,
     window,
     session: () => JSON.parse(data.get("tapsongs.session.v1")),
+    tune: () => JSON.parse(data.get("tapsongs.tune.v1") ?? "null"),
   };
 }
 
@@ -111,6 +112,40 @@ test("un fallo de almacenamiento impide redirigir con una canción equivocada", 
   t.mock.method(console, "error", () => {});
   const player = await openPlayer(t, "?song=marimorena&minimal", { failSave: true });
   assert.equal(player.session().songId, "otra");
+  assert.match(player.elements.get("status").textContent, /Almacenamiento no disponible/);
+  assert.equal(player.window.redirect, undefined);
+});
+
+test("el sonido predeterminado es cuadrado y el selector lo guarda sin reiniciar la canción", async (t) => {
+  const player = await openPlayer(t, "?otro=selector");
+  const selector = player.elements.get("tune-select");
+  assert.equal(selector.value, "cuadrada");
+  selector.value = "mixto";
+  selector.dispatchEvent(new Event("change"));
+  assert.equal(player.tune(), "mixto");
+  assert.equal(player.session().next, 1);
+});
+
+test("tune se guarda antes de abrir minimal con la canción", async (t) => {
+  const player = await openPlayer(t, "?song=marimorena&tune=cuadrada&minimal");
+  assert.equal(player.session().songId, "marimorena");
+  assert.equal(player.tune(), "cuadrada");
+  assert.equal(player.window.redirect, "minimal.html");
+});
+
+test("tune incorrecto muestra error sin redirigir ni cambiar la canción", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const player = await openPlayer(t, "?song=marimorena&tune=error&minimal");
+  assert.equal(player.session().songId, "otra");
+  assert.equal(player.tune(), null);
+  assert.match(player.elements.get("status").textContent, /Sonido no válido/);
+  assert.equal(player.window.redirect, undefined);
+});
+
+test("si no se puede guardar tune no se abre minimal", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const player = await openPlayer(t, "?tune=mixto&minimal", { failSave: true });
+  assert.equal(player.tune(), null);
   assert.match(player.elements.get("status").textContent, /Almacenamiento no disponible/);
   assert.equal(player.window.redirect, undefined);
 });

@@ -92,6 +92,28 @@ test("el volumen inicial es audible y el control permite silencio y máximo sin 
   tone.stop();
 });
 
+test("cada sonido crea las formas de onda esperadas y detiene todos sus componentes", async (t) => {
+  fakeAudio(t);
+  const tone = new Tone(35);
+  for (const [tune, types] of [
+    ["senoidal", ["sine"]],
+    ["triangular", ["triangle"]],
+    ["cuadrada", ["square"]],
+    ["sierra", ["sawtooth"]],
+    ["mixto", ["sine", "sine", "sine"]],
+    ["campana", ["sine", "sine", "sine"]],
+  ]) {
+    tone.setTune(tune);
+    await tone.play("LA4");
+    const oscillators = tone.voice.oscillators;
+    assert.deepEqual(oscillators.map((item) => item.type), types);
+    assert.equal(oscillators[0].frequency.value, 440);
+    tone.stop();
+    assert.ok(oscillators.every((item) => item.stops === 1));
+  }
+  assert.throws(() => tone.setTune("desconocido"), /Sonido no válido/);
+});
+
 test("mantener una tecla no avanza repetidamente y cancelar un puntero silencia", async (t) => {
   const previousWindow = globalThis.window;
   const previousDocument = globalThis.document;

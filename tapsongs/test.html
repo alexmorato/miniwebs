@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14243b">
+  <title>TapSongs · Comparar sonidos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/test.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">TapSongs</a>
+    <a href="index.html">Volver a cantar</a>
+  </header>
+  <main>
+    <h1>Comparar sonidos</h1>
+    <p class="help">Elige una nota y mantén pulsado cada botón para comparar. Al soltar, deja de sonar. También puedes mantener espacio o Intro.</p>
+    <div class="toolbar">
+      <label for="note">Nota
+        <select id="note"></select>
+      </label>
+      <label for="volume">Volumen
+        <input id="volume" type="range" min="0" max="100" value="35">
+      </label>
+      <output id="volume-value" for="volume">35%</output>
+    </div>
+    <p class="help">Empieza con el volumen bajo, especialmente con auriculares. El volumen multimedia del móvil también influye.</p>
+    <div class="sections">
+      <button class="note-button" data-sound="senoidal" type="button">Senoidal</button>
+      <button class="note-button" data-sound="triangular" type="button">Triangular · suave y más presente</button>
+      <button class="note-button" data-sound="cuadrada" type="button">Cuadrada · sonido tipo videojuego</button>
+      <button class="note-button" data-sound="sierra" type="button">Diente de sierra · brillante</button>
+      <button class="note-button" data-sound="mixto" type="button">Mixto · tono con armónicos</button>
+      <button class="note-button" data-sound="campana" type="button">Campana sintetizada · se atenúa</button>
+    </div>
+    <p id="playing" class="note-readout" aria-live="polite">Ningún sonido</p>
+    <p id="status" class="status" role="alert"></p>
+    <p class="muted">La campana es una aproximación sintetizada, no una grabación. Esta página no cambia el sonido de las canciones.</p>
+  </main>
+</body>
+</html>
