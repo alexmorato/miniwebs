@@ -41,8 +41,10 @@ export function loadSession() {
 export function saveSession(session) {
   try {
     writeStored(SESSION_KEY, validateSession(session));
+    return true;
   } catch (error) {
     reportError(error);
+    return false;
   }
 }
 

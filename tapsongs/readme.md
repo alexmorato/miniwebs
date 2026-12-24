@@ -28,6 +28,16 @@ Las secciones se recorren en el orden del JSON. Después de la última nota, **l
 
 Mientras suena, el botón muestra la nota que se está tocando. Al soltar muestra la próxima; el carrusel conserva como referencia la última nota tocada. Al recargar, la referencia pasa a ser la próxima nota.
 
+#### Enlaces directos
+
+Se pueden añadir parámetros a la URL de `index.html`:
+
+- `?song=marimorena` selecciona la canción por su `id` en el catálogo y la prepara desde la primera nota, conservando el volumen.
+- `?minimal` abre el modo móvil con la canción guardada en la sesión, o la escala si no hay ninguna.
+- `?song=marimorena&minimal` selecciona la canción y abre directamente el modo móvil. Otros ejemplos: `song=campanas-de-belen` y `song=noche-de-paz`.
+
+`minimal` se activa por su presencia, independientemente de su valor. Sin parámetros se recupera la sesión habitual. Si el `id` no existe en el catálogo disponible (incluida la posible copia local), se muestra un error en Cantar y no se redirige. Si hay una copia local antigua, puede restaurarse el repertorio original desde Admin; exporta antes los cambios que quieras conservar. La canción y el volumen se guardan en este navegador; no se inicia audio automáticamente.
+
 ### Modo móvil mínimo
 
 Desde Cantar, el enlace «Modo móvil» abre [minimal.html](minimal.html):
@@ -107,6 +117,7 @@ tapsongs\
     notes.mjs
     core.test.mjs
     audio.test.mjs
+    player.test.mjs
 ```
 
 | Archivo | Responsabilidad |
@@ -245,12 +256,14 @@ Se utiliza el runner integrado de Node.js, sin dependencias adicionales. Desde l
 
 ```powershell
 Set-Location "D:\GIT\alex\miniwebs\tapsongs"
-node --test js\core.test.mjs js\audio.test.mjs
+node --test js\core.test.mjs js\audio.test.mjs js\player.test.mjs
 ```
 
 Los tests de [js/core.test.mjs](js/core.test.mjs) comprueban afinación, octavas, alteraciones, las secuencias originales de Marimorena, Campanas de Belén y Noche de Paz, el reinicio, el carrusel y la validación de catálogo/sesión.
 
 Los de [js/audio.test.mjs](js/audio.test.mjs) utilizan dobles del contexto de audio para comprobar cancelación de arranques pendientes, reataque, parada, niveles de ganancia y eventos de pulsación. No sustituyen una prueba de escucha en el móvil.
+
+Los de [js/player.test.mjs](js/player.test.mjs) verifican los parámetros de URL, la persistencia de la selección y los errores antes de redirigir.
 
 ## Límites actuales
 

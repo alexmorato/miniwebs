@@ -93,7 +93,7 @@ function syncVolume() {
   document.getElementById("volume-value").value = `${session.volume}%`;
 }
 
-async function initialize(restartOnEntry = false) {
+async function initialize(restartOnEntry = false, applyUrl = false) {
   button.disabled = true;
   if (select) select.disabled = true;
   if (restart) restart.disabled = true;
@@ -104,12 +104,26 @@ async function initialize(restartOnEntry = false) {
       select.add(new Option("Sin canción · Escala de do", ""));
       for (const song of catalog.songs) select.add(new Option(song.title, song.id));
     }
+    const params = applyUrl ? new URLSearchParams(window.location.search) : null;
+    const hasSong = params?.has("song") ?? false;
+    const songId = params?.get("song");
+    const songMissing = hasSong && !catalog.songs.some((song) => song.id === songId);
+    if (hasSong && !songMissing) {
+      session.songId = songId;
+      session.next = 0;
+    }
     if (restartOnEntry) session.next = 0;
     selectSong();
-    if (restartOnEntry) saveSession(session);
+    const saved = restartOnEntry || (hasSong && !songMissing)
+      ? saveSession(session) : true;
     button.disabled = false;
     if (select) select.disabled = false;
     if (restart) restart.disabled = false;
+    if (songMissing) {
+      reportError(new Error(`No se encontró la canción "${songId}" en el repertorio disponible.`));
+    } else if (params?.has("minimal") && saved) {
+      window.location.replace("minimal.html");
+    }
   } catch (error) {
     reportError(new Error(`No se pudo cargar el repertorio: ${error.message} Abre Admin para importar o restaurar el JSON. Usa un servidor HTTP, no file://.`));
   }
@@ -136,4 +150,4 @@ window.addEventListener("pageshow", (event) => {
   void initialize(minimal);
 });
 
-void initialize(minimal);
+void initialize(minimal, !minimal);
