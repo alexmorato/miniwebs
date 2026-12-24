@@ -35,9 +35,10 @@ Desde Cantar, el enlace «Modo móvil» abre [minimal.html](minimal.html):
 - Un botón ocupa todo el ancho y la altura disponible, salvo una pequeña franja inferior.
 - El botón muestra la canción, la sección y la nota; no hay cabecera, carrusel ni controles de configuración.
 - Mantener y soltar funciona igual que en Cantar, también con espacio/Intro.
+- El botón «Reiniciar» de la franja inferior silencia cualquier nota y prepara la primera nota de la canción, sin tocarla automáticamente.
 - El enlace «Volver» de la franja inferior regresa a Cantar, no retrocede una nota.
-- Se comparte la canción seleccionada, la siguiente nota pendiente, el repertorio local y el volumen. No empieza a sonar al entrar.
-- El progreso se guarda después de cada nota y se recupera al volver, también si el navegador restaura una página desde su caché de navegación.
+- Se comparte la canción seleccionada, el repertorio local y el volumen, pero al entrar o recargar Modo móvil la canción empieza desde cero. No empieza a sonar automáticamente.
+- El progreso se guarda después de cada nota y Cantar lo recupera al volver, también si el navegador restaura una página desde su caché de navegación. Volver a entrar en Modo móvil reinicia de nuevo la canción.
 
 La altura se adapta al área visible del navegador (`100dvh`) y se respetan las zonas seguras del móvil. No se solicita pantalla completa nativa. Para cambiar de canción o ajustar el volumen hay que volver a Cantar.
 
@@ -213,11 +214,11 @@ Se utilizan dos claves de `localStorage`:
 
 La carga da prioridad al catálogo local. Si no existe, obtiene el repertorio de [songs.json](songs.json) mediante `fetch`. La URL se resuelve respecto al módulo con `import.meta.url`, por lo que funciona también al publicar la web en una subcarpeta.
 
-El índice guardado corresponde a la **próxima** nota, no a una nota que deba seguir sonando al volver. La recarga nunca inicia audio automáticamente. Si la canción guardada ya no existe se utiliza la escala; si su posición queda fuera de la secuencia se reinicia.
+El índice guardado corresponde a la **próxima** nota, no a una nota que deba seguir sonando al volver. Cantar recupera ese índice; Modo móvil lo reinicia al entrar o recargar. La recarga nunca inicia audio automáticamente. Si la canción guardada ya no existe se utiliza la escala; si su posición queda fuera de la secuencia se reinicia.
 
 Los datos se comparten entre páginas del mismo origen, pero no entre dispositivos. Cambiar protocolo, dominio o puerto cambia el almacenamiento disponible. Borrar los datos del navegador puede eliminar el repertorio local y el progreso.
 
-Mediante el evento `storage`, Cantar y Modo móvil detectan cambios de catálogo realizados en otra pestaña y actualizan el repertorio; también recogen cambios de volumen. El evento `pageshow` recupera la sesión si el navegador restaura una página desde la caché de navegación. El administrador avisa si otra pestaña cambia el catálogo para evitar sobrescribirlo inadvertidamente. No hay sincronización del progreso en tiempo real entre pestañas.
+Mediante el evento `storage`, Cantar y Modo móvil detectan cambios de catálogo realizados en otra pestaña y actualizan el repertorio; también recogen cambios de volumen. El evento `pageshow` recupera la sesión si el navegador restaura una página desde la caché de navegación, reiniciando la posición si se trata de Modo móvil. El administrador avisa si otra pestaña cambia el catálogo para evitar sobrescribirlo inadvertidamente. No hay sincronización del progreso en tiempo real entre pestañas.
 
 ### Validación y errores
 

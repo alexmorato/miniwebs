@@ -93,7 +93,7 @@ function syncVolume() {
   document.getElementById("volume-value").value = `${session.volume}%`;
 }
 
-async function initialize() {
+async function initialize(restartOnEntry = false) {
   button.disabled = true;
   if (select) select.disabled = true;
   if (restart) restart.disabled = true;
@@ -104,7 +104,9 @@ async function initialize() {
       select.add(new Option("Sin canción · Escala de do", ""));
       for (const song of catalog.songs) select.add(new Option(song.title, song.id));
     }
+    if (restartOnEntry) session.next = 0;
     selectSong();
+    if (restartOnEntry) saveSession(session);
     button.disabled = false;
     if (select) select.disabled = false;
     if (restart) restart.disabled = false;
@@ -131,7 +133,7 @@ window.addEventListener("pageshow", (event) => {
   tone.stop();
   Object.assign(session, loadSession());
   syncVolume();
-  void initialize();
+  void initialize(minimal);
 });
 
-void initialize();
+void initialize(minimal);
