@@ -158,7 +158,11 @@ Reglas:
 - El orden de canciones, secciones y notas se conserva.
 - No hay duraciones, silencios ni reproducción automática: el usuario marca el ritmo.
 
-El repertorio inicial incluye **La Marimorena**, con 24 notas de estribillo y 32 de estrofa, 56 en total.
+El repertorio publicado incluye:
+
+- **La Marimorena:** 24 notas de estribillo y 32 de estrofa, 56 en total.
+- **Campanas de Belén:** Estrofa 1 (36 notas), Estribillo (21), Estrofa 2 (38) y Estribillo repetido (21), 116 en total. Se conservan los SI naturales y los SI bemoles de la secuencia aportada.
+- **Noche de Paz:** una estrofa de 46 notas, con las siete frases musicales aportadas, sin letras ni enlaces.
 
 ### Notación musical
 
@@ -244,7 +248,7 @@ Set-Location "D:\GIT\alex\miniwebs\tapsongs"
 node --test js\core.test.mjs js\audio.test.mjs
 ```
 
-Los tests de [js/core.test.mjs](js/core.test.mjs) comprueban afinación, octavas, alteraciones, las secuencias originales de Marimorena, el reinicio, el carrusel y la validación de catálogo/sesión.
+Los tests de [js/core.test.mjs](js/core.test.mjs) comprueban afinación, octavas, alteraciones, las secuencias originales de Marimorena, Campanas de Belén y Noche de Paz, el reinicio, el carrusel y la validación de catálogo/sesión.
 
 Los de [js/audio.test.mjs](js/audio.test.mjs) utilizan dobles del contexto de audio para comprobar cancelación de arranques pendientes, reataque, parada, niveles de ganancia y eventos de pulsación. No sustituyen una prueba de escucha en el móvil.
 

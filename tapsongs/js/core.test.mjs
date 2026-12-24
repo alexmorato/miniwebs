@@ -30,6 +30,40 @@ test("Marimorena conserva las secuencias suministradas y no contiene letras", as
   assert.equal(nextIndex(55, sequence.length), 0);
 });
 
+test("Campanas de Belén conserva las notas, los bemoles y la repetición final", async () => {
+  const raw = JSON.parse(await readFile(new URL("../songs.json", import.meta.url), "utf8"));
+  const song = validateCatalog(raw).songs.find((entry) => entry.id === "campanas-de-belen");
+  const verse1 = "FA4 FA4 FA4 FA4 MI4 FA4 SOL4 MI4 DO4 SOL4 SOL4 LA4 SIb4 LA4 SOL4 LA4 SOL4 FA4 FA4 FA4 FA4 FA4 MI4 FA4 SOL4 MI4 DO4 SOL4 SOL4 LA4 SIb4 LA4 SOL4 LA4 SOL4 FA4";
+  const chorus = "LA4 DO5 DO5 RE5 DO5 SIb4 RE5 DO5 DO5 RE5 DO5 RE5 MI5 FA5 LA4 RE5 DO5 SIb4 LA4 SOL4 FA4";
+  const verse2 = "LA4 SIb4 LA4 SOL4 FA4 DO5 RE5 DO5 SIb4 LA4 DO5 DO5 SI4 SOL4 DO5 SIb4 LA4 SOL4 FA4 LA4 SIb4 LA4 SOL4 FA4 DO5 RE5 DO5 SIb4 LA4 DO5 DO5 SI4 SOL4 DO5 SIb4 LA4 SOL4 FA4";
+  assert.deepEqual(song.sections.map((section) => section.notes.join(" ")), [verse1, chorus, verse2, chorus]);
+  const sequence = sequenceFor(song);
+  assert.equal(sequence.length, 116);
+  assert.equal(sequence[36].section, "Estribillo");
+  assert.equal(sequence[57].section, "Estrofa 2");
+  assert.equal(sequence[95].section, "Estribillo (repetición)");
+  assert.equal(nextIndex(115, sequence.length), 0);
+});
+
+test("Noche de Paz conserva las siete frases y sus octavas", async () => {
+  const raw = JSON.parse(await readFile(new URL("../songs.json", import.meta.url), "utf8"));
+  const song = validateCatalog(raw).songs.find((entry) => entry.id === "noche-de-paz");
+  const phrases = [
+    "SOL4 LA4 SOL4 MI4",
+    "SOL4 LA4 SOL4 MI4",
+    "RE5 RE5 SI4 DO5 DO5 SOL4",
+    "LA4 LA4 DO5 SI4 LA4 SOL4 LA4 SOL4 MI4",
+    "LA4 LA4 DO5 SI4 LA4 SOL4 LA4 SOL4 MI4",
+    "RE5 RE5 FA5 RE5 SI4 DO5 MI5",
+    "DO5 SOL4 MI4 SOL4 FA4 RE4 DO4",
+  ];
+  assert.equal(song.sections.length, 1);
+  assert.equal(song.sections[0].notes.join(" "), phrases.join(" "));
+  const sequence = sequenceFor(song);
+  assert.equal(sequence.length, 46);
+  assert.equal(nextIndex(45, sequence.length), 0);
+});
+
 test("sin canción se usa la escala y el carrusel muestra solo siete posiciones", () => {
   const sequence = sequenceFor();
   assert.deepEqual(sequence.map((item) => item.note), ["DO4", "RE4", "MI4", "FA4", "SOL4", "LA4", "SI4", "DO5"]);

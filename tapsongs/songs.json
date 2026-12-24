@@ -24,6 +24,69 @@
           ]
         }
       ]
+    },
+    {
+      "id": "campanas-de-belen",
+      "title": "Campanas de Belén",
+      "sections": [
+        {
+          "id": "estrofa-1",
+          "title": "Estrofa 1",
+          "notes": [
+            "FA4", "FA4", "FA4", "FA4", "MI4", "FA4", "SOL4", "MI4", "DO4",
+            "SOL4", "SOL4", "LA4", "SIb4", "LA4", "SOL4", "LA4", "SOL4", "FA4",
+            "FA4", "FA4", "FA4", "FA4", "MI4", "FA4", "SOL4", "MI4", "DO4",
+            "SOL4", "SOL4", "LA4", "SIb4", "LA4", "SOL4", "LA4", "SOL4", "FA4"
+          ]
+        },
+        {
+          "id": "estribillo-1",
+          "title": "Estribillo",
+          "notes": [
+            "LA4", "DO5", "DO5", "RE5", "DO5", "SIb4", "RE5", "DO5",
+            "DO5", "RE5", "DO5", "RE5", "MI5", "FA5", "LA4",
+            "RE5", "DO5", "SIb4", "LA4", "SOL4", "FA4"
+          ]
+        },
+        {
+          "id": "estrofa-2",
+          "title": "Estrofa 2",
+          "notes": [
+            "LA4", "SIb4", "LA4", "SOL4", "FA4", "DO5", "RE5", "DO5", "SIb4", "LA4",
+            "DO5", "DO5", "SI4", "SOL4", "DO5", "SIb4", "LA4", "SOL4", "FA4",
+            "LA4", "SIb4", "LA4", "SOL4", "FA4", "DO5", "RE5", "DO5", "SIb4", "LA4",
+            "DO5", "DO5", "SI4", "SOL4", "DO5", "SIb4", "LA4", "SOL4", "FA4"
+          ]
+        },
+        {
+          "id": "estribillo-2",
+          "title": "Estribillo (repetición)",
+          "notes": [
+            "LA4", "DO5", "DO5", "RE5", "DO5", "SIb4", "RE5", "DO5",
+            "DO5", "RE5", "DO5", "RE5", "MI5", "FA5", "LA4",
+            "RE5", "DO5", "SIb4", "LA4", "SOL4", "FA4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noche-de-paz",
+      "title": "Noche de Paz",
+      "sections": [
+        {
+          "id": "estrofa",
+          "title": "Estrofa",
+          "notes": [
+            "SOL4", "LA4", "SOL4", "MI4",
+            "SOL4", "LA4", "SOL4", "MI4",
+            "RE5", "RE5", "SI4", "DO5", "DO5", "SOL4",
+            "LA4", "LA4", "DO5", "SI4", "LA4", "SOL4", "LA4", "SOL4", "MI4",
+            "LA4", "LA4", "DO5", "SI4", "LA4", "SOL4", "LA4", "SOL4", "MI4",
+            "RE5", "RE5", "FA5", "RE5", "SI4", "DO5", "MI5",
+            "DO5", "SOL4", "MI4", "SOL4", "FA4", "RE4", "DO4"
+          ]
+        }
+      ]
     }
   ]
 }
