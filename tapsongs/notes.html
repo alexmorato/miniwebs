@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14243b">
   <title>TapSongs · Probar notas</title>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="notes.mjs"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/notes.mjs"></script>
 </head>
 <body>
   <header class="site-header">
@@ -23,9 +23,10 @@
     <p class="help">Mantén una nota pulsada para escucharla; al soltar, se silencia. Con el botón enfocado puedes usar espacio o Intro.</p>
     <p class="muted">Octavas 2 a 6, con notas naturales y sostenidos. DO4 es el do central; DO5 equivale a DO↑ respecto a DO4. El administrador también admite bemoles, por ejemplo REb4 = DO#4.</p>
     <label class="volume" for="volume">Volumen
-      <input id="volume" type="range" min="0" max="100" value="35">
-      <output id="volume-value" for="volume">35%</output>
+      <input id="volume" type="range" min="0" max="100" value="65">
+      <output id="volume-value" for="volume">65%</output>
     </label>
+    <p class="help">Si se oye bajo, sube este control y el volumen multimedia del móvil. Ajusta un nivel cómodo, especialmente con auriculares.</p>
     <p id="playing-note" class="note-readout" aria-live="polite">Ninguna nota sonando</p>
     <p id="status" class="status" role="alert"></p>
     <div id="note-grid"></div>

@@ -1,4 +1,6 @@
-import { CATALOG_KEY, SESSION_KEY, defaultSession, validateSession, validateCatalog, parseNote } from "./core.mjs";
+import { CATALOG_KEY, SESSION_KEY, DEFAULT_VOLUME, defaultSession, validateSession, validateCatalog, parseNote } from "./core.mjs";
+
+const MAX_GAIN = .8;
 
 export function reportError(error) {
   console.error("TapSongs:", error);
@@ -16,7 +18,7 @@ export function writeStored(key, value) {
 }
 
 export async function originalCatalog() {
-  const response = await fetch("./songs.json", { cache: "no-store" });
+  const response = await fetch(new URL("../songs.json", import.meta.url), { cache: "no-store" });
   if (!response.ok) throw new Error(`No se pudo cargar songs.json (${response.status}).`);
   return validateCatalog(await response.json());
 }
@@ -45,7 +47,7 @@ export function saveSession(session) {
 }
 
 export class Tone {
-  constructor(volume = 35) {
+  constructor(volume = DEFAULT_VOLUME) {
     this.volume = volume;
     this.context = null;
     this.voice = null;
@@ -67,7 +69,7 @@ export class Tone {
     oscillator.type = "sine";
     oscillator.frequency.value = frequency;
     gain.gain.setValueAtTime(0, this.context.currentTime);
-    gain.gain.linearRampToValueAtTime(this.volume / 100 * .3, this.context.currentTime + .02);
+    gain.gain.linearRampToValueAtTime(this.volume / 100 * MAX_GAIN, this.context.currentTime + .02);
     oscillator.connect(gain);
     gain.connect(this.context.destination);
     oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
@@ -89,7 +91,7 @@ export class Tone {
 
   setVolume(value) {
     this.volume = value;
-    if (this.voice) this.voice.gain.gain.setTargetAtTime(value / 100 * .3, this.context.currentTime, .02);
+    if (this.voice) this.voice.gain.gain.setTargetAtTime(value / 100 * MAX_GAIN, this.context.currentTime, .02);
   }
 }
 

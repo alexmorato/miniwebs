@@ -67,16 +67,29 @@ test("las notas repetidas se reatacan y al soltar se detiene el oscilador", asyn
   const first = tone.context.oscillators[0];
   assert.equal(first.frequency.value, 440);
   assert.equal(first.starts, 1);
+  assert.ok(tone.voice.gain.gain.value >= 2.5 * .105);
   assert.equal(await tone.play("LA4"), true);
   assert.equal(first.stops, 1);
   assert.equal(tone.context.oscillators.length, 2);
   tone.setVolume(50);
-  assert.equal(tone.voice.gain.gain.value, .15);
+  assert.equal(tone.voice.gain.gain.value, .4);
   const second = tone.context.oscillators[1];
   tone.stop();
   tone.stop();
   assert.equal(second.stops, 1);
   assert.equal(tone.voice, null);
+});
+
+test("el volumen inicial es audible y el control permite silencio y máximo sin saturar", async (t) => {
+  fakeAudio(t);
+  const tone = new Tone();
+  await tone.play("DO4");
+  assert.ok(tone.voice.gain.gain.value >= .5);
+  tone.setVolume(100);
+  assert.equal(tone.voice.gain.gain.value, .8);
+  tone.setVolume(0);
+  assert.equal(tone.voice.gain.gain.value, 0);
+  tone.stop();
 });
 
 test("mantener una tecla no avanza repetidamente y cancelar un puntero silencia", async (t) => {

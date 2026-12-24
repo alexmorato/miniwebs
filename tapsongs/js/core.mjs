@@ -1,5 +1,6 @@
 export const CATALOG_KEY = "tapsongs.catalog.v1";
 export const SESSION_KEY = "tapsongs.session.v1";
+export const DEFAULT_VOLUME = 65;
 export const MIN_OCTAVE = 2;
 export const MAX_OCTAVE = 6;
 export const PITCHES = ["DO", "DO#", "RE", "RE#", "MI", "FA", "FA#", "SOL", "SOL#", "LA", "LA#", "SI"];
@@ -74,7 +75,7 @@ export function carouselFor(sequence, index) {
 }
 
 export function defaultSession() {
-  return { songId: "", next: 0, volume: 35 };
+  return { songId: "", next: 0, volume: DEFAULT_VOLUME };
 }
 
 export function validateSession(value) {

@@ -17,7 +17,7 @@ test("las notas respetan la afinación, las octavas y los bemoles", () => {
 });
 
 test("Marimorena conserva las secuencias suministradas y no contiene letras", async () => {
-  const raw = JSON.parse(await readFile(new URL("./songs.json", import.meta.url), "utf8"));
+  const raw = JSON.parse(await readFile(new URL("../songs.json", import.meta.url), "utf8"));
   const catalog = validateCatalog(raw);
   assert.deepEqual(catalog, raw);
   const song = catalog.songs[0];

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14243b">
   <title>TapSongs · Cantar</title>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="player.mjs"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/player.mjs"></script>
 </head>
 <body>
   <header class="site-header">
@@ -40,9 +40,10 @@
     </button>
     <p class="help">Pulsa para avanzar. Mantén para escuchar. Suelta para silenciar.<br>También puedes usar espacio o Intro con el botón enfocado.</p>
     <label class="volume" for="volume">Volumen
-      <input id="volume" type="range" min="0" max="100" value="35">
-      <output id="volume-value" for="volume">35%</output>
+      <input id="volume" type="range" min="0" max="100" value="65">
+      <output id="volume-value" for="volume">65%</output>
     </label>
+    <p class="help">Si se oye bajo, sube este control y el volumen multimedia del móvil. Ajusta un nivel cómodo, especialmente con auriculares.</p>
     <p id="status" class="status" role="alert"></p>
   </main>
   <footer>Al terminar, la siguiente pulsación vuelve al inicio. Tu progreso se guarda en este navegador.</footer>
