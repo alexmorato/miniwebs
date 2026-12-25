@@ -200,7 +200,7 @@ function showMusic(excludeId = currentSong?.id, retry = false) {
   musicChallenge.classList.remove("hidden");
   heading(`RETO MUSICAL ${current + 1}`, "¿Qué canción es?", "Toca la melodía y elige su título.");
   if (retry) feedback.textContent = "¡Casi! Escucha esta nueva canción y vuelve a intentarlo.";
-  const otherSongs = shuffle(songs.filter((song) => song.id !== currentSong.id)).slice(0, 2);
+  const otherSongs = shuffle(songs.filter((song) => song.id !== currentSong.id)).slice(0, 3);
   const options = shuffle([currentSong, ...otherSongs].map((song) => song.title));
   showChoices(options, (answer) => {
     releaseChallenge();
@@ -374,8 +374,8 @@ async function initialize() {
     const birthday = catalog.songs.find((song) => song.id === "cumple");
     if (!birthday) throw new Error('Falta la canción "cumple" en songs.json.');
     songs = catalog.songs.filter((song) => song.id !== "cumple");
-    if (songs.length < 3 || new Set(songs.map((song) => song.title)).size !== songs.length) {
-      throw new Error("songs.json necesita al menos tres canciones con títulos diferentes, además de cumpleaños.");
+    if (songs.length < 4 || new Set(songs.map((song) => song.title)).size !== songs.length) {
+      throw new Error("songs.json necesita al menos cuatro canciones con títulos diferentes, además de cumpleaños.");
     }
     clues = config.pistas;
     birthdayNotes = sequenceFor(birthday).map((item) => item.note);

@@ -372,6 +372,7 @@
 
     @media (max-height: 520px) {
       .game.is-solved #choices { display: none; }
+      .is-music #choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-height: 500px) and (min-width: 560px) {
@@ -399,13 +400,15 @@
         justify-content: center;
         column-gap: 16px;
       }
-      .game.is-music { grid-template-areas: "header header" "question question" "music choices" "feedback next" "clue clue"; }
+      .game.is-music {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+        grid-template-areas: "header header" "question question" "music choices" "feedback next" "clue clue";
+      }
       .game > * { width: 100%; }
       .game-header { grid-area: header; }
       #question-area { grid-area: question; }
       #music-challenge { grid-area: music; align-self: center; }
       #choices { grid-area: choices; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .is-music #choices { grid-template-columns: 1fr; }
       #feedback { grid-area: feedback; }
       .is-music:not(.is-solved) #feedback { grid-column: 1 / -1; }
       #clue { grid-area: clue; }
