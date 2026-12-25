@@ -64,6 +64,86 @@ test("Noche de Paz conserva las siete frases y sus octavas", async () => {
   assert.equal(nextIndex(45, sequence.length), 0);
 });
 
+test("Blanca Navidad conserva las notas suministradas y sus octavas", async () => {
+  const raw = JSON.parse(await readFile(new URL("../songs.json", import.meta.url), "utf8"));
+  const song = validateCatalog(raw).songs.find((entry) => entry.id === "blanca-navidad");
+  const phrases = [
+    "MI FA MI RE# MI FA FA# SOL",
+    "LA SI DO↑ RE↑ DO↑ SI LA SOL",
+    "DO RE MI MI MI LA",
+    "SOL DO DO DO SOL FA MI",
+    "FA MI RE DO RE",
+    "MI FA MI RE# MI FA FA# SOL",
+    "LA SI DO↑ RE↑ DO↑ SI LA SOL",
+    "DO RE MI MI MI LA SOL DO↑",
+    "DO RE MI MI LA SI SI SI DO↑",
+  ];
+  const expected = phrases.join(" ").split(" ").map((note) =>
+    note.endsWith("↑") ? `${note.slice(0, -1)}5` : `${note}4`);
+  assert.equal(song.sections.length, 1);
+  assert.deepEqual(sequenceFor(song).map((item) => item.note), expected);
+  assert.equal(expected.length, 67);
+});
+
+test("El tamborilero conserva las notas suministradas y el si bemol", async () => {
+  const raw = JSON.parse(await readFile(new URL("../songs.json", import.meta.url), "utf8"));
+  const song = validateCatalog(raw).songs.find((entry) => entry.id === "el-tamborilero");
+  const phrases = [
+    "DO RE MI MI MI FA MI FA MI",
+    "DO DO RE MI MI MI MI FA MI FA MI",
+    "RE MI FA SOL SOL SOL SOL LA SOL FA MI RE",
+    "RE MI FA SOL SOL SOL LA SIb LA SOL FA",
+    "LA SOL FA MI",
+    "SOL FA MI RE",
+  ];
+  const expected = phrases.join(" ").split(" ").map((note) => `${note}4`);
+  assert.equal(song.sections.length, 1);
+  assert.deepEqual(sequenceFor(song).map((item) => item.note), expected);
+  assert.equal(expected.length, 51);
+});
+
+test("Feliz Navidad conserva las notas suministradas y sus octavas", async () => {
+  const raw = JSON.parse(await readFile(new URL("../songs.json", import.meta.url), "utf8"));
+  const song = validateCatalog(raw).songs.find((entry) => entry.id === "feliz-navidad");
+  const phrases = [
+    "SOL DO↑ SI DO↑ LA",
+    "LA RE↑ DO↑ LA SOL",
+    "SOL DO↑ SI DO↑ LA",
+    "FA LA LA SOL SOL LA SOL LA SOL FA FA MI",
+    "MI↑ MI↑ MI↑ MI↑ RE↑ DO↑ DO↑ LA LA DO↑",
+    "RE↑ RE↑ RE↑ RE↑ DO↑ LA LA SOL FA# SOL",
+    "MI↑ MI↑ MI↑ MI↑ RE↑ DO↑ DO↑ LA LA",
+    "RE↑ DO↑ SI SI DO↑ RE↑ RE↑ DO↑",
+  ];
+  const expected = phrases.join(" ").split(" ").map((note) =>
+    note.endsWith("↑") ? `${note.slice(0, -1)}5` : `${note}4`);
+  assert.equal(song.sections.length, 1);
+  assert.deepEqual(sequenceFor(song).map((item) => item.note), expected);
+  assert.equal(expected.length, 64);
+});
+
+test("Los peces en el río conserva las notas suministradas y sus octavas", async () => {
+  const raw = JSON.parse(await readFile(new URL("../songs.json", import.meta.url), "utf8"));
+  const song = validateCatalog(raw).songs.find((entry) => entry.id === "los-peces-en-el-rio");
+  const phrases = [
+    "DO↑ DO↑ DO↑ DO↑ SI LA SI LA SI SOL# MI",
+    "RE↑ RE↑ RE↑ RE↑ DO↑ SI DO↑ SI DO↑ SI LA",
+    "DO↑ DO↑ DO↑ DO↑ SI LA SI LA SI SOL# MI",
+    "RE↑ RE↑ RE↑ RE↑ DO↑ SI DO↑ SI DO↑ SI LA",
+    "LA SI DO↑ DO↑ DO↑ DO↑ DO↑ DO↑",
+    "DO↑ RE↑ DO↑ RE↑ DO↑ SI SI",
+    "SI DO↑ RE↑ DO↑ RE↑ DO↑ SI SI",
+    "LA SOL# LA SI DO↑ LA LA",
+    "DO↑ DO↑ DO↑ DO↑ DO↑ DO↑ RE↑ DO↑ RE↑ DO↑ SI",
+    "DO↑ RE↑ DO↑ RE↑ DO↑ SI SI LA SOL# LA SI DO↑ LA",
+  ];
+  const expected = phrases.join(" ").split(" ").map((note) =>
+    note.endsWith("↑") ? `${note.slice(0, -1)}5` : `${note}4`);
+  assert.equal(song.sections.length, 1);
+  assert.deepEqual(sequenceFor(song).map((item) => item.note), expected);
+  assert.equal(expected.length, 98);
+});
+
 test("sin canción se usa la escala y el carrusel muestra solo siete posiciones", () => {
   const sequence = sequenceFor();
   assert.deepEqual(sequence.map((item) => item.note), ["DO4", "RE4", "MI4", "FA4", "SOL4", "LA4", "SI4", "DO5"]);

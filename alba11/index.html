@@ -407,6 +407,7 @@
       #choices { grid-area: choices; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .is-music #choices { grid-template-columns: 1fr; }
       #feedback { grid-area: feedback; }
+      .is-music:not(.is-solved) #feedback { grid-column: 1 / -1; }
       #clue { grid-area: clue; }
       .next-row { grid-area: next; align-self: end; }
       .reveal-image { max-height: 26vh; }

@@ -89,6 +89,87 @@
       ]
     },
     {
+      "id": "blanca-navidad",
+      "title": "Blanca Navidad",
+      "sections": [
+        {
+          "id": "melodia",
+          "title": "Melodía",
+          "notes": [
+            "MI4", "FA4", "MI4", "RE#4", "MI4", "FA4", "FA#4", "SOL4",
+            "LA4", "SI4", "DO5", "RE5", "DO5", "SI4", "LA4", "SOL4",
+            "DO4", "RE4", "MI4", "MI4", "MI4", "LA4",
+            "SOL4", "DO4", "DO4", "DO4", "SOL4", "FA4", "MI4",
+            "FA4", "MI4", "RE4", "DO4", "RE4",
+            "MI4", "FA4", "MI4", "RE#4", "MI4", "FA4", "FA#4", "SOL4",
+            "LA4", "SI4", "DO5", "RE5", "DO5", "SI4", "LA4", "SOL4",
+            "DO4", "RE4", "MI4", "MI4", "MI4", "LA4", "SOL4", "DO5",
+            "DO4", "RE4", "MI4", "MI4", "LA4", "SI4", "SI4", "SI4", "DO5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-tamborilero",
+      "title": "El tamborilero",
+      "sections": [
+        {
+          "id": "melodia",
+          "title": "Melodía",
+          "notes": [
+            "DO4", "RE4", "MI4", "MI4", "MI4", "FA4", "MI4", "FA4", "MI4",
+            "DO4", "DO4", "RE4", "MI4", "MI4", "MI4", "MI4", "FA4", "MI4", "FA4", "MI4",
+            "RE4", "MI4", "FA4", "SOL4", "SOL4", "SOL4", "SOL4", "LA4", "SOL4", "FA4", "MI4", "RE4",
+            "RE4", "MI4", "FA4", "SOL4", "SOL4", "SOL4", "LA4", "SIb4", "LA4", "SOL4", "FA4",
+            "LA4", "SOL4", "FA4", "MI4",
+            "SOL4", "FA4", "MI4", "RE4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feliz-navidad",
+      "title": "Feliz Navidad",
+      "sections": [
+        {
+          "id": "melodia",
+          "title": "Melodía",
+          "notes": [
+            "SOL4", "DO5", "SI4", "DO5", "LA4",
+            "LA4", "RE5", "DO5", "LA4", "SOL4",
+            "SOL4", "DO5", "SI4", "DO5", "LA4",
+            "FA4", "LA4", "LA4", "SOL4", "SOL4", "LA4", "SOL4", "LA4", "SOL4", "FA4", "FA4", "MI4",
+            "MI5", "MI5", "MI5", "MI5", "RE5", "DO5", "DO5", "LA4", "LA4", "DO5",
+            "RE5", "RE5", "RE5", "RE5", "DO5", "LA4", "LA4", "SOL4", "FA#4", "SOL4",
+            "MI5", "MI5", "MI5", "MI5", "RE5", "DO5", "DO5", "LA4", "LA4",
+            "RE5", "DO5", "SI4", "SI4", "DO5", "RE5", "RE5", "DO5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "los-peces-en-el-rio",
+      "title": "Los peces en el río",
+      "sections": [
+        {
+          "id": "melodia",
+          "title": "Melodía",
+          "notes": [
+            "DO5", "DO5", "DO5", "DO5", "SI4", "LA4", "SI4", "LA4", "SI4", "SOL#4", "MI4",
+            "RE5", "RE5", "RE5", "RE5", "DO5", "SI4", "DO5", "SI4", "DO5", "SI4", "LA4",
+            "DO5", "DO5", "DO5", "DO5", "SI4", "LA4", "SI4", "LA4", "SI4", "SOL#4", "MI4",
+            "RE5", "RE5", "RE5", "RE5", "DO5", "SI4", "DO5", "SI4", "DO5", "SI4", "LA4",
+            "LA4", "SI4", "DO5", "DO5", "DO5", "DO5", "DO5", "DO5",
+            "DO5", "RE5", "DO5", "RE5", "DO5", "SI4", "SI4",
+            "SI4", "DO5", "RE5", "DO5", "RE5", "DO5", "SI4", "SI4",
+            "LA4", "SOL#4", "LA4", "SI4", "DO5", "LA4", "LA4",
+            "DO5", "DO5", "DO5", "DO5", "DO5", "DO5", "RE5", "DO5", "RE5", "DO5", "SI4",
+            "DO5", "RE5", "DO5", "RE5", "DO5", "SI4", "SI4", "LA4", "SOL#4", "LA4", "SI4", "DO5", "LA4"
+          ]
+        }
+      ]
+    },
+    {
       "id": "cumple",
       "title": "Cumpleaños",
       "sections": [

@@ -182,6 +182,10 @@ El repertorio publicado incluye:
 - **La Marimorena:** 24 notas de estribillo y 32 de estrofa, 56 en total.
 - **Campanas de Belén:** Estrofa 1 (36 notas), Estribillo (21), Estrofa 2 (38) y Estribillo repetido (21), 116 en total. Se conservan los SI naturales y los SI bemoles de la secuencia aportada.
 - **Noche de Paz:** una estrofa de 46 notas, con las siete frases musicales aportadas, sin letras ni enlaces.
+- **Blanca Navidad:** una melodía de 67 notas, con las octavas y los sostenidos aportados.
+- **El tamborilero:** una melodía de 51 notas, con el SI bemol aportado.
+- **Feliz Navidad:** una melodía de 64 notas, con las octavas y el FA sostenido aportados.
+- **Los peces en el río:** una melodía de 98 notas, incluidas las repeticiones y los SOL sostenidos aportados.
 
 ### Notación musical
 
