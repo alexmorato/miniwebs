@@ -50,6 +50,7 @@ const progressFill = document.getElementById("progress-fill");
 const progressLabel = document.getElementById("progress-label");
 const progressBar = document.querySelector('[role="progressbar"]');
 const startButton = document.getElementById("start-button");
+const fullscreenButton = document.getElementById("fullscreen-button");
 const welcomeNote = document.getElementById("note-button");
 const welcomeStatus = document.getElementById("music-status");
 const musicChallenge = document.getElementById("music-challenge");
@@ -123,6 +124,7 @@ function resetView() {
   clue.classList.add("hidden");
   clue.replaceChildren();
   choices.replaceChildren();
+  game.classList.remove("is-music", "is-solved");
   musicChallenge.classList.add("hidden");
   nextButton.classList.add("hidden");
   nextAction = null;
@@ -146,6 +148,9 @@ function showChoices(options, onChoice) {
 }
 
 function succeed(message, buttonLabel, action) {
+  confetti();
+  void playEffect(true);
+  game.classList.add("is-solved");
   feedback.textContent = message;
   feedback.classList.add("good");
   choices.querySelectorAll("button").forEach((button) => { button.disabled = true; });
@@ -165,6 +170,7 @@ function showQuestion() {
   showChoices(shuffle([...question.options]), (answer) => {
     if (answer !== question.answer) {
       feedback.textContent = "¡Casi! Prueba con otra respuesta, agente Alba.";
+      void playEffect(false);
       return;
     }
     const label = document.createElement("strong");
@@ -185,6 +191,7 @@ function chooseSong(excludeId) {
 
 function showMusic(excludeId = currentSong?.id, retry = false) {
   resetView();
+  game.classList.add("is-music");
   currentSong = chooseSong(excludeId);
   challengeNotes = sequenceFor(currentSong).map((item) => item.note);
   challengeIndex = 0;
@@ -213,8 +220,6 @@ function showMusic(excludeId = currentSong?.id, retry = false) {
     }
     solvedSongs = updated;
     musicNote.disabled = true;
-    confetti();
-    void playEffect(true);
     succeed("¡Bien hecho! Has descubierto la canción. 🎉",
       current === questions.length - 1 ? "Últimas preguntas ✨" : "Siguiente pregunta →",
       () => {
@@ -237,6 +242,7 @@ function showFinalQuestion(index) {
   showChoices(shuffle([...question.options]), (answer) => {
     if (answer !== question.answer) {
       feedback.textContent = "¡Casi! Piensa un poquito y prueba otra vez.";
+      void playEffect(false);
       return;
     }
     succeed("¡Exacto!", index === 0 ? "Siguiente pregunta →" : "Continuar →",
@@ -252,8 +258,11 @@ function showFlightQuestion() {
   showChoices(["Sí", "No"], (answer) => {
     if (answer === "No") {
       feedback.textContent = "No pasa nada. Piénsalo con calma: puedes elegir de nuevo cuando quieras.";
+      void playEffect(false);
       return;
     }
+    confetti();
+    void playEffect(true);
     game.classList.add("hidden");
     reveal.classList.remove("hidden");
     reveal.focus();
@@ -307,6 +316,26 @@ async function playEffect(success) {
     reportError(new Error(`No se pudo reproducir el sonido: ${error.message}`));
   }
 }
+
+fullscreenButton.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      if (!document.documentElement.requestFullscreen) throw new Error("Este navegador no admite pantalla completa.");
+      await document.documentElement.requestFullscreen();
+    }
+    status.textContent = "";
+  } catch (error) {
+    reportError(new Error(`No se pudo cambiar la pantalla completa: ${error.message}`));
+  }
+});
+
+document.addEventListener("fullscreenchange", () => {
+  const label = document.fullscreenElement ? "Salir de pantalla completa" : "Activar pantalla completa";
+  fullscreenButton.setAttribute("aria-label", label);
+  fullscreenButton.title = label;
+});
 
 startButton.addEventListener("click", () => {
   try {

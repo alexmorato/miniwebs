@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f4ff">
   <title>Una sorpresa para Alba</title>
   <style>
@@ -16,14 +16,15 @@
       --pink: #ffe4ed;
       --yellow: #ffda7a;
       --white: #fff;
+      --space: clamp(4px, 1.2vh, 12px);
       font-family: "Trebuchet MS", "Segoe UI", sans-serif;
     }
 
     * { box-sizing: border-box; }
 
     body {
-      min-width: 320px;
       min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
       color: var(--ink);
       background:
@@ -35,11 +36,8 @@
     button { font: inherit; }
 
     .page {
-      display: grid;
       min-height: 100vh;
-      place-items: center;
-      padding: 32px 18px;
-      overflow: hidden;
+      min-height: 100dvh;
       position: relative;
     }
 
@@ -60,17 +58,19 @@
     .card {
       position: relative;
       z-index: 1;
-      width: min(100%, 700px);
-      padding: clamp(24px, 6vw, 52px);
-      border: 1px solid rgba(255, 255, 255, .9);
-      border-radius: 30px;
-      background: rgba(255, 255, 255, .92);
-      box-shadow: 0 24px 70px rgba(79, 56, 117, .15);
+      display: flex;
+      min-height: 100vh;
+      min-height: 100dvh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      background: rgba(255, 255, 255, .8);
       text-align: center;
     }
 
     .eyebrow {
-      margin: 0 0 12px;
+      margin: 0 0 var(--space);
       color: var(--purple);
       font-size: .79rem;
       font-weight: 800;
@@ -81,48 +81,48 @@
     h1, h2, p { margin-top: 0; }
 
     h1 {
-      margin-bottom: 14px;
-      font-size: clamp(2.4rem, 8vw, 4.35rem);
+      margin-bottom: var(--space);
+      font-size: clamp(1.7rem, min(8vw, 6.5vh), 4.35rem);
       letter-spacing: -.055em;
       line-height: 1.03;
     }
 
     h2 {
-      margin-bottom: 12px;
-      font-size: clamp(1.55rem, 5vw, 2.15rem);
+      margin-bottom: var(--space);
+      font-size: clamp(1.2rem, min(5vw, 4.2vh), 2.15rem);
       letter-spacing: -.035em;
       line-height: 1.15;
     }
 
     .lead {
       max-width: 490px;
-      margin: 0 auto 25px;
+      margin: 0 auto var(--space);
       color: var(--muted);
-      font-size: clamp(1rem, 2.5vw, 1.14rem);
-      line-height: 1.65;
+      font-size: clamp(.88rem, min(2.5vw, 2.3vh), 1.14rem);
+      line-height: 1.4;
     }
 
     .birthday-badge {
       display: grid;
-      width: 112px;
-      height: 112px;
-      margin: 0 auto 22px;
+      width: clamp(54px, 12vh, 112px);
+      height: clamp(54px, 12vh, 112px);
+      margin: 0 auto var(--space);
       place-items: center;
-      border: 7px solid #fff;
-      border-radius: 36px;
+      border: 5px solid #fff;
+      border-radius: 30%;
       background: linear-gradient(145deg, #ffe4ed, #e9ddff);
       box-shadow: 0 10px 24px rgba(96, 65, 143, .14);
-      font-size: 3.4rem;
+      font-size: clamp(1.8rem, 6vh, 3.4rem);
       transform: rotate(-5deg);
     }
 
     .button {
       display: inline-flex;
-      min-height: 52px;
+      min-height: 44px;
       align-items: center;
       justify-content: center;
       gap: 9px;
-      padding: 13px 23px;
+      padding: 8px 18px;
       border: 0;
       border-radius: 16px;
       background: var(--purple);
@@ -136,17 +136,17 @@
 
     .button:hover { background: var(--purple-dark); }
     .button:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--purple-dark); }
-    .music { margin-bottom: 30px; }
+    .music { margin-bottom: var(--space); }
 
     .music-button {
-      width: 124px;
-      height: 124px;
-      border: 7px solid #fff;
+      width: clamp(58px, 12vh, 112px);
+      height: clamp(58px, 12vh, 112px);
+      border: 5px solid #fff;
       border-radius: 50%;
       background: var(--yellow);
       box-shadow: 0 8px 0 #dba93a, 0 14px 28px rgba(96, 65, 143, .18);
       cursor: pointer;
-      font-size: 3rem;
+      font-size: clamp(1.8rem, 6vh, 3rem);
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -162,17 +162,29 @@
     }
 
     .music-status {
-      min-height: 3em;
       max-width: 420px;
-      margin: 18px auto 0;
-      font-size: .96rem;
+      margin: var(--space) auto 0;
+      font-size: clamp(.8rem, 1.8vh, .96rem);
       font-weight: 700;
-      line-height: 1.5;
+      line-height: 1.3;
     }
 
     .music-challenge { text-align: center; }
     .music-button:disabled { cursor: default; opacity: .65; }
-    .app-error { width: min(100%, 700px); color: #a33b55; font-weight: 700; }
+    .app-error {
+      position: fixed;
+      z-index: 10;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff;
+      color: #a33b55;
+      font-weight: 700;
+    }
     .app-error:empty { display: none; }
 
     .confetti {
@@ -195,26 +207,27 @@
       to { transform: translateY(110vh) rotate(720deg); }
     }
 
-    .button:focus-visible, .choice:focus-visible, .music-button:focus-visible {
+    .button:focus-visible, .choice:focus-visible, .music-button:focus-visible, .fullscreen-button:focus-visible {
       outline: 4px solid var(--yellow);
       outline-offset: 4px;
     }
 
     .game { text-align: left; }
-    .game-header { margin-bottom: 28px; }
+    .game > * { width: min(100%, 700px); }
+    .game-header { margin-bottom: var(--space); }
 
     .progress-copy {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 9px;
+      margin-bottom: 4px;
       color: var(--muted);
       font-size: .88rem;
       font-weight: 700;
     }
 
     .progress-track {
-      height: 11px;
+      height: 8px;
       overflow: hidden;
       border-radius: 99px;
       background: #eee9f4;
@@ -230,8 +243,8 @@
 
     .question-number {
       display: inline-block;
-      margin-bottom: 12px;
-      padding: 6px 11px;
+      margin-bottom: var(--space);
+      padding: 4px 9px;
       border-radius: 99px;
       background: var(--lavender);
       color: var(--purple-dark);
@@ -240,22 +253,22 @@
     }
 
     .question-prompt {
-      margin-bottom: 22px;
+      margin-bottom: var(--space);
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.3;
     }
 
     .choices {
       display: grid;
-      gap: 11px;
+      gap: clamp(4px, 1vh, 9px);
     }
 
     .choice {
       display: flex;
-      min-height: 58px;
+      min-height: clamp(38px, 6vh, 54px);
       align-items: center;
       gap: 13px;
-      padding: 12px 16px;
+      padding: 5px 12px;
       border: 2px solid #eee9f4;
       border-radius: 16px;
       background: #fff;
@@ -273,9 +286,9 @@
 
     .choice-mark {
       display: grid;
-      width: 31px;
-      height: 31px;
-      flex: 0 0 31px;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
       place-items: center;
       border-radius: 10px;
       background: var(--lavender);
@@ -284,36 +297,35 @@
     }
 
     .feedback {
-      min-height: 27px;
-      margin: 16px 0 0;
+      margin: var(--space) 0 0;
       color: #a33b55;
       font-size: .96rem;
       font-weight: 700;
-      line-height: 1.5;
+      line-height: 1.3;
     }
 
+    .feedback:empty { display: none; }
     .feedback.good { color: #347653; }
 
     .clue {
-      margin-top: 16px;
-      padding: 16px 18px;
+      margin-top: var(--space);
+      padding: 8px 12px;
       border: 1px solid #f3d9a0;
       border-radius: 16px;
       background: #fff8e6;
-      line-height: 1.55;
+      line-height: 1.3;
     }
 
     .clue strong { color: #805c16; }
-    .next-row { margin-top: 22px; text-align: right; }
+    .next-row { margin-top: var(--space); text-align: right; }
+    .next-row:has(.hidden) { display: none; }
 
     .reveal {
-      width: min(100%, 850px);
-      padding: clamp(24px, 4vw, 40px);
       text-align: center;
     }
 
     .reveal .lead {
-      margin-bottom: 10px;
+      margin-bottom: var(--space);
       color: var(--purple);
       font-size: clamp(1.2rem, 3vw, 1.6rem);
       font-weight: 800;
@@ -321,17 +333,17 @@
     }
 
     .reveal h2 {
-      margin-bottom: 20px;
-      font-size: clamp(1.8rem, 4.2vw, 3rem);
+      margin-bottom: var(--space);
+      font-size: clamp(1.5rem, min(4.2vw, 5vh), 3rem);
     }
 
     .reveal-image {
       display: block;
       width: auto;
       max-width: 100%;
-      max-height: 38vh;
+      max-height: 32vh;
       height: auto;
-      margin: 0 auto 20px;
+      margin: 0 auto var(--space);
       border-radius: 20px;
     }
 
@@ -344,13 +356,60 @@
       50% { transform: translateY(-10px) rotate(9deg); }
     }
 
-    @media (max-width: 520px) {
-      .page { padding: 20px 14px; }
-      .card { padding: 26px 21px; border-radius: 24px; }
-      .sparkle-one { left: 3%; }
-      .sparkle-two { right: 4%; }
-      .sparkle-three { left: 5%; }
-      .sparkle-four { right: 3%; }
+    .fullscreen-button {
+      position: absolute;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--lavender);
+      color: var(--purple-dark);
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    @media (max-height: 520px) {
+      .game.is-solved #choices { display: none; }
+    }
+
+    @media (max-height: 500px) and (min-width: 560px) {
+      #welcome {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: "eyebrow eyebrow" "badge title" "lead lead" "music start";
+        justify-items: center;
+        align-content: center;
+        column-gap: 16px;
+      }
+
+      #welcome .eyebrow { grid-area: eyebrow; }
+      #welcome .birthday-badge { grid-area: badge; }
+      #welcome h1 { grid-area: title; }
+      #welcome .lead { grid-area: lead; max-width: 700px; }
+      #welcome .music { grid-area: music; }
+      #welcome .button { grid-area: start; align-self: center; }
+
+      .game {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: "header header" "question question" "choices choices" "feedback feedback" "clue next";
+        align-content: center;
+        justify-content: center;
+        column-gap: 16px;
+      }
+      .game.is-music { grid-template-areas: "header header" "question question" "music choices" "feedback next" "clue clue"; }
+      .game > * { width: 100%; }
+      .game-header { grid-area: header; }
+      #question-area { grid-area: question; }
+      #music-challenge { grid-area: music; align-self: center; }
+      #choices { grid-area: choices; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .is-music #choices { grid-template-columns: 1fr; }
+      #feedback { grid-area: feedback; }
+      #clue { grid-area: clue; }
+      .next-row { grid-area: next; align-self: end; }
+      .reveal-image { max-height: 26vh; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -371,6 +430,7 @@
     <span class="sparkle sparkle-four" aria-hidden="true">✦</span>
 
     <section class="card" id="welcome" aria-labelledby="welcome-title">
+      <button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="Activar pantalla completa" title="Pantalla completa">⛶</button>
       <p class="eyebrow">Una sorpresa muy especial</p>
       <div class="birthday-badge" aria-hidden="true">🎂</div>
       <h1 id="welcome-title">¡Feliz cumple,<br>Alba!</h1>
