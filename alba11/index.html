@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f4ff">
+  <title>Una sorpresa para Alba</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #34264d;
+      --muted: #716880;
+      --purple: #7653c8;
+      --purple-dark: #5939a6;
+      --lavender: #eee8ff;
+      --pink: #ffe4ed;
+      --yellow: #ffda7a;
+      --white: #fff;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 12%, #fff1d2 0, transparent 30rem),
+        radial-gradient(ellipse at 92% 78%, #f5ddeb 0, transparent 30rem),
+        #f8f4ff;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 32px 18px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sparkle {
+      position: absolute;
+      z-index: 0;
+      color: #d3a9e7;
+      font-size: clamp(24px, 5vw, 46px);
+      animation: bob 4s ease-in-out infinite;
+      user-select: none;
+    }
+
+    .sparkle-one { top: 10%; left: 10%; }
+    .sparkle-two { top: 19%; right: 12%; animation-delay: 1s; }
+    .sparkle-three { bottom: 12%; left: 14%; animation-delay: 2s; }
+    .sparkle-four { right: 8%; bottom: 18%; animation-delay: .5s; }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 700px);
+      padding: clamp(24px, 6vw, 52px);
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 24px 70px rgba(79, 56, 117, .15);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--purple);
+      font-size: .79rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 14px;
+      font-size: clamp(2.4rem, 8vw, 4.35rem);
+      letter-spacing: -.055em;
+      line-height: 1.03;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: clamp(1.55rem, 5vw, 2.15rem);
+      letter-spacing: -.035em;
+      line-height: 1.15;
+    }
+
+    .lead {
+      max-width: 490px;
+      margin: 0 auto 25px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.5vw, 1.14rem);
+      line-height: 1.65;
+    }
+
+    .birthday-badge {
+      display: grid;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 22px;
+      place-items: center;
+      border: 7px solid #fff;
+      border-radius: 36px;
+      background: linear-gradient(145deg, #ffe4ed, #e9ddff);
+      box-shadow: 0 10px 24px rgba(96, 65, 143, .14);
+      font-size: 3.4rem;
+      transform: rotate(-5deg);
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 23px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--purple);
+      box-shadow: 0 7px 0 var(--purple-dark);
+      color: var(--white);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 800;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    .button:hover { background: var(--purple-dark); }
+    .button:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--purple-dark); }
+    .music { margin-bottom: 30px; }
+
+    .music-button {
+      width: 124px;
+      height: 124px;
+      border: 7px solid #fff;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 8px 0 #dba93a, 0 14px 28px rgba(96, 65, 143, .18);
+      cursor: pointer;
+      font-size: 3rem;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .08s ease, box-shadow .08s ease, background .08s ease;
+    }
+
+    .music-button.is-playing {
+      transform: translateY(5px);
+      background: #f9b9d0;
+      box-shadow: 0 3px 0 #c9789a;
+    }
+
+    .music-status {
+      min-height: 3em;
+      max-width: 420px;
+      margin: 18px auto 0;
+      font-size: .96rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .music-challenge { text-align: center; }
+    .music-button:disabled { cursor: default; opacity: .65; }
+    .app-error { width: min(100%, 700px); color: #a33b55; font-weight: 700; }
+    .app-error:empty { display: none; }
+
+    .confetti {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      animation: confetti-fall 2s ease-in forwards;
+    }
+
+    @keyframes confetti-fall {
+      to { transform: translateY(110vh) rotate(720deg); }
+    }
+
+    .button:focus-visible, .choice:focus-visible, .music-button:focus-visible {
+      outline: 4px solid var(--yellow);
+      outline-offset: 4px;
+    }
+
+    .game { text-align: left; }
+    .game-header { margin-bottom: 28px; }
+
+    .progress-copy {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 11px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eee9f4;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #a277e0, #f1a3c4);
+      transition: width .4s ease;
+    }
+
+    .question-number {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: var(--lavender);
+      color: var(--purple-dark);
+      font-size: .79rem;
+      font-weight: 800;
+    }
+
+    .question-prompt {
+      margin-bottom: 22px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .choices {
+      display: grid;
+      gap: 11px;
+    }
+
+    .choice {
+      display: flex;
+      min-height: 58px;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 16px;
+      border: 2px solid #eee9f4;
+      border-radius: 16px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-2px);
+      border-color: #cbb9ef;
+      background: #fcfaff;
+    }
+
+    .choice-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      flex: 0 0 31px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--lavender);
+      color: var(--purple-dark);
+      font-weight: 900;
+    }
+
+    .feedback {
+      min-height: 27px;
+      margin: 16px 0 0;
+      color: #a33b55;
+      font-size: .96rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .feedback.good { color: #347653; }
+
+    .clue {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border: 1px solid #f3d9a0;
+      border-radius: 16px;
+      background: #fff8e6;
+      line-height: 1.55;
+    }
+
+    .clue strong { color: #805c16; }
+    .next-row { margin-top: 22px; text-align: right; }
+
+    .reveal {
+      width: min(100%, 850px);
+      padding: clamp(24px, 4vw, 40px);
+      text-align: center;
+    }
+
+    .reveal .lead {
+      margin-bottom: 10px;
+      color: var(--purple);
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .reveal h2 {
+      margin-bottom: 20px;
+      font-size: clamp(1.8rem, 4.2vw, 3rem);
+    }
+
+    .reveal-image {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: 38vh;
+      height: auto;
+      margin: 0 auto 20px;
+      border-radius: 20px;
+    }
+
+    .gift-name { color: var(--purple-dark); }
+    .final-note { margin: 0; font-size: clamp(1.1rem, 2.5vw, 1.4rem); font-weight: 800; }
+    .hidden { display: none !important; }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-10px) rotate(9deg); }
+    }
+
+    @media (max-width: 520px) {
+      .page { padding: 20px 14px; }
+      .card { padding: 26px 21px; border-radius: 24px; }
+      .sparkle-one { left: 3%; }
+      .sparkle-two { right: 4%; }
+      .sparkle-three { left: 5%; }
+      .sparkle-four { right: 3%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <span class="sparkle sparkle-one" aria-hidden="true">✦</span>
+    <span class="sparkle sparkle-two" aria-hidden="true">✧</span>
+    <span class="sparkle sparkle-three" aria-hidden="true">✧</span>
+    <span class="sparkle sparkle-four" aria-hidden="true">✦</span>
+
+    <section class="card" id="welcome" aria-labelledby="welcome-title">
+      <p class="eyebrow">Una sorpresa muy especial</p>
+      <div class="birthday-badge" aria-hidden="true">🎂</div>
+      <h1 id="welcome-title">¡Feliz cumple,<br>Alba!</h1>
+      <p class="lead">Has cumplido 11 y te espera un regalo diferente. Para descubrirlo tendrás que usar tu talento musical y encontrar la música escondida en las diferentes pantallas. ¿Aceptas el reto?</p>
+      <div class="music">
+        <button class="music-button" id="note-button" type="button" aria-label="Mantén pulsado para tocar la siguiente nota" aria-describedby="music-status" disabled>🎵</button>
+        <p class="music-status" id="music-status" role="status">Aquí hay una canción escondida. Cada pulsación es una nota: ¡encuentra su ritmo!</p>
+      </div>
+      <button class="button" id="start-button" type="button" disabled>¡Acepto la misión! <span aria-hidden="true">✨</span></button>
+    </section>
+
+    <section class="card game hidden" id="game" aria-labelledby="question-title">
+      <header class="game-header">
+        <p class="eyebrow">Operación: sorpresa</p>
+        <div class="progress-copy">
+          <span id="progress-label">Pista 1 de 4</span>
+          <span>¡Vas genial, Alba!</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Progreso de la misión" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </header>
+      <div id="question-area" aria-live="polite"></div>
+      <div class="music music-challenge hidden" id="music-challenge">
+        <button class="music-button" id="challenge-note-button" type="button" aria-label="Mantén pulsado para tocar la siguiente nota" aria-describedby="challenge-music-status">🎵</button>
+        <p class="music-status" id="challenge-music-status" role="status"></p>
+      </div>
+      <div class="choices" id="choices"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <div class="clue hidden" id="clue" role="status"></div>
+      <div class="next-row">
+        <button class="button hidden" id="next-button" type="button">Siguiente pista <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="card reveal hidden" id="reveal" aria-labelledby="reveal-title" tabindex="-1">
+      <p class="lead">¡Prepárate para volar!</p>
+      <h2 id="reveal-title">¡Alba, vas a vivir<br><span class="gift-name">tu primera aventura<br>en el túnel de viento!</span></h2>
+      <img class="reveal-image" src="assets/windoor_girl.jfif" alt="Una persona volando en un túnel de viento">
+      <p class="final-note">¡Feliz 11 cumpleaños, Alba! Te queremos mucho 💜</p>
+    </section>
+    <p class="app-error" id="status" role="alert"></p>
+  </main>
+
+  <script type="module" src="game.mjs" onerror="document.getElementById('status').textContent = 'No se pudo cargar el juego. Abre la página desde un servidor HTTP y comprueba los archivos.'"></script>
+</body>
+</html>

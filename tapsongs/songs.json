@@ -87,6 +87,43 @@
           ]
         }
       ]
-    }
+    },
+    {
+      "id": "cumple",
+      "title": "Cumpleaños",
+      "sections": [
+        {
+          "id": "seccion-1",
+          "title": "Estribillo",
+          "notes": [
+            "SOL4",
+            "SOL4",
+            "LA4",
+            "SOL4",
+            "DO5",
+            "SI4",
+            "SOL4",
+            "SOL4",
+            "LA4",
+            "SOL4",
+            "RE5",
+            "DO5",
+            "SOL4",
+            "SOL4",
+            "SOL5",
+            "MI5",
+            "DO5",
+            "SI4",
+            "LA4",
+            "FA5",
+            "FA5",
+            "MI5",
+            "DO5",
+            "RE5",
+            "DO5"
+          ]
+        }
+      ]
+	  }
   ]
 }
