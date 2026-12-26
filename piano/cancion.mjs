@@ -1,14 +1,5 @@
-export const ESTRELLITA = [
-  60, 60, 67, 67, 69, 69, 67,
-  65, 65, 64, 64, 62, 62, 60,
-  67, 67, 65, 65, 64, 64, 62,
-  67, 67, 65, 65, 64, 64, 62,
-  60, 60, 67, 67, 69, 69, 67,
-  65, 65, 64, 64, 62, 62, 60
-];
-
 export class Cancion {
-  constructor(notes = ESTRELLITA) {
+  constructor(notes) {
     this.notes = notes;
     this.reset();
   }

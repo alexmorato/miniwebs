@@ -19,7 +19,10 @@
     <section id="song-picker" class="panel" aria-labelledby="picker-title">
       <h2 id="picker-title" tabindex="-1">Elige una canción</h2>
       <div id="song-list" class="song-list"></div>
+      <p id="catalog-loading" role="status">Cargando canciones…</p>
+      <p id="published-error" class="error" role="alert" hidden></p>
       <p id="catalog-message" class="catalog-message" role="status"></p>
+      <button id="export-catalog" class="secondary" type="button" disabled>Exportar repertorio (JSON)</button>
       <details class="song-editor">
         <summary>Añadir una canción</summary>
         <form id="song-form">

@@ -1,6 +1,6 @@
 # Canciones de piano con micrófono
 
-Prototipo independiente para tocar canciones nota a nota: la web espera a la nota indicada y permite avanzar manualmente si no la reconoce. Incluye *Estrellita*, *Cumpleaños feliz*, *Noche de paz* y el ejercicio **Probar todas las teclas**; las dos últimas canciones usan las secuencias existentes de [TapSongs](../tapsongs/songs.json). También muestra la nota detectada, la frecuencia, la desviación respecto a la afinación y el nivel de entrada. No graba ni envía el audio. No necesita dependencias ni compilación.
+Prototipo independiente para tocar canciones nota a nota: la web espera a la nota indicada y permite avanzar manualmente si no la reconoce. Incluye *Estrellita*, *Cumpleaños feliz*, *Noche de paz*, *Jingle bells*, *We wish you a merry Christmas*, *Deck the halls*, *Rudolf el reno* y el ejercicio **Probar todas las teclas**; *Cumpleaños feliz* y *Noche de paz* usan las secuencias existentes de [TapSongs](../tapsongs/songs.json). También muestra la nota detectada, la frecuencia, la desviación respecto a la afinación y el nivel de entrada. No graba ni envía el audio. No necesita dependencias ni compilación.
 
 ## Usar en la tablet
 
@@ -29,6 +29,23 @@ Admite sostenidos y bemoles como `FA#4` o `SIb4`, entre DO4 y DO6, con un máxim
 
 Se guardan en el almacenamiento local de ese navegador y origen: no se sincronizan con otros dispositivos y pueden perderse al borrar los datos del navegador. La web no modifica los archivos publicados. Si el almacenamiento falla o contiene datos inválidos, se muestra un aviso y no se sobrescribe el repertorio guardado.
 
+## Repertorio en JSON
+
+Las canciones originales y el ejercicio están en [canciones.json](canciones.json), que la web carga al abrirse. Cada canción tiene un título y una lista ordenada de notas:
+
+```json
+{
+  "version": 1,
+  "songs": [
+    { "title": "Mi canción", "notes": ["DO4", "RE4", "MI4"] }
+  ]
+}
+```
+
+Para incluir una canción en la web publicada, añádela al archivo y publica de nuevo la carpeta. Se admiten las mismas notas y límites que en el editor. Si el archivo no se carga o no es válido, se muestra un error; las canciones personales siguen estando disponibles.
+
+El botón **Exportar repertorio (JSON)** descarga un único archivo con las canciones publicadas y las añadidas en ese navegador. No modifica automáticamente el JSON publicado ni sincroniza dispositivos. Para conservar una copia de las canciones de la tablet, expórtala desde la propia tablet.
+
 El micrófono solo funciona en un contexto seguro: HTTPS o `localhost`. Abrir la dirección HTTP de la IP del ordenador desde la tablet **no** permite usarlo. Un archivo abierto directamente tampoco es una forma fiable de probarlo.
 
 Para probar en el propio ordenador:
@@ -38,6 +55,7 @@ python -m http.server 8000 --directory "D:\GIT\alex\miniwebs\piano"
 ```
 
 Abre `http://localhost:8000` en el ordenador.
+No abras la página con `file://`: la carga de módulos y del repertorio JSON necesita un servidor.
 
 ## Prueba propuesta
 

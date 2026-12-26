@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "songs": [
+    {
+      "title": "Estrellita",
+      "notes": [
+        "DO4", "DO4", "SOL4", "SOL4", "LA4", "LA4", "SOL4",
+        "FA4", "FA4", "MI4", "MI4", "RE4", "RE4", "DO4",
+        "SOL4", "SOL4", "FA4", "FA4", "MI4", "MI4", "RE4",
+        "SOL4", "SOL4", "FA4", "FA4", "MI4", "MI4", "RE4",
+        "DO4", "DO4", "SOL4", "SOL4", "LA4", "LA4", "SOL4",
+        "FA4", "FA4", "MI4", "MI4", "RE4", "RE4", "DO4"
+      ]
+    },
+    {
+      "title": "Cumpleaños feliz",
+      "notes": [
+        "SOL4", "SOL4", "LA4", "SOL4", "DO5", "SI4",
+        "SOL4", "SOL4", "LA4", "SOL4", "RE5", "DO5",
+        "SOL4", "SOL4", "SOL5", "MI5", "DO5", "SI4", "LA4",
+        "FA5", "FA5", "MI5", "DO5", "RE5", "DO5"
+      ]
+    },
+    {
+      "title": "Noche de paz",
+      "notes": [
+        "SOL4", "LA4", "SOL4", "MI4", "SOL4", "LA4", "SOL4", "MI4",
+        "RE5", "RE5", "SI4", "DO5", "DO5", "SOL4",
+        "LA4", "LA4", "DO5", "SI4", "LA4", "SOL4", "LA4", "SOL4", "MI4",
+        "LA4", "LA4", "DO5", "SI4", "LA4", "SOL4", "LA4", "SOL4", "MI4",
+        "RE5", "RE5", "FA5", "RE5", "SI4", "DO5", "MI5",
+        "DO5", "SOL4", "MI4", "SOL4", "FA4", "RE4", "DO4"
+      ]
+    },
+    {
+      "title": "Jingle bells",
+      "notes": [
+        "MI4", "MI4", "MI4", "MI4", "MI4", "MI4",
+        "MI4", "SOL4", "DO4", "RE4", "MI4",
+        "FA4", "FA4", "FA4", "FA4", "FA4", "MI4", "MI4",
+        "MI4", "RE4", "RE4", "MI4", "RE4", "SOL4",
+        "MI4", "MI4", "MI4", "MI4", "MI4", "MI4",
+        "MI4", "SOL4", "DO4", "RE4", "MI4",
+        "FA4", "FA4", "FA4", "FA4", "FA4", "MI4", "MI4",
+        "SOL4", "SOL4", "FA4", "RE4", "DO4"
+      ]
+    },
+    {
+      "title": "We wish you a merry Christmas",
+      "notes": [
+        "RE4", "SOL4", "SOL4", "LA4", "SOL4", "FA#4", "MI4", "MI4",
+        "MI4", "LA4", "LA4", "SI4", "LA4", "SOL4", "FA#4", "RE4",
+        "RE4", "SI4", "SI4", "DO5", "SI4", "LA4", "SOL4", "MI4", "RE4", "RE4", "MI4", "LA4", "FA#4", "SOL4",
+        "RE4", "SOL4", "SOL4", "SOL4", "FA#4", "FA#4", "SOL4", "FA#4", "MI4", "RE4",
+        "LA4", "SI4", "LA4", "SOL4", "RE5", "RE5", "MI4", "MI4", "MI4", "LA4", "FA#4", "SOL4"
+      ]
+    },
+    {
+      "title": "Deck the halls",
+      "notes": [
+        "RE5", "DO5", "SI4", "LA4", "SOL4", "LA4", "SI4", "SOL4",
+        "LA4", "SI4", "DO5", "LA4", "SI4", "LA4", "SOL4", "FA#4", "SOL4",
+        "RE5", "DO5", "SI4", "LA4", "SOL4", "LA4", "SI4", "SOL4",
+        "LA4", "SI4", "DO5", "LA4", "SI4", "LA4", "SOL4", "FA#4", "SOL4"
+      ]
+    },
+    {
+      "title": "Rudolf el reno",
+      "notes": [
+        "SOL5", "LA5", "SOL5", "MI5", "DO6", "LA5", "SOL5",
+        "SOL5", "LA5", "SOL5", "LA5", "SOL5", "DO6", "SI5",
+        "FA5", "SOL5", "FA5", "RE5", "SI4", "LA4", "SOL4",
+        "SOL5", "LA5", "SOL5", "LA5", "SOL5", "LA5", "MI5"
+      ]
+    },
+    {
+      "title": "Probar todas las teclas",
+      "notes": [
+        "DO6", "SI5", "LA#5", "LA5", "SOL#5", "SOL5", "FA#5", "FA5",
+        "MI5", "RE#5", "RE5", "DO#5", "DO5", "SI4", "LA#4", "LA4",
+        "SOL#4", "SOL4", "FA#4", "FA4", "MI4", "RE#4", "RE4", "DO#4", "DO4"
+      ]
+    }
+  ]
+}

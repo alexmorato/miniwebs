@@ -1,4 +1,4 @@
-import { ESTRELLITA } from "./cancion.mjs";
+import { describePitch } from "./tono.mjs";
 
 const SEMITONES = { DO: 0, RE: 2, MI: 4, FA: 5, SOL: 7, LA: 9, SI: 11 };
 const MAX_NOTES = 400;
@@ -18,25 +18,6 @@ export function parseNotes(text) {
   });
 }
 
-export const BUILT_IN_SONGS = [
-  { title: "Estrellita", notes: ESTRELLITA },
-  { title: "Cumpleaños feliz", notes: parseNotes(`
-    SOL4 SOL4 LA4 SOL4 DO5 SI4
-    SOL4 SOL4 LA4 SOL4 RE5 DO5
-    SOL4 SOL4 SOL5 MI5 DO5 SI4 LA4
-    FA5 FA5 MI5 DO5 RE5 DO5
-  `) },
-  { title: "Noche de paz", notes: parseNotes(`
-    SOL4 LA4 SOL4 MI4 SOL4 LA4 SOL4 MI4
-    RE5 RE5 SI4 DO5 DO5 SOL4
-    LA4 LA4 DO5 SI4 LA4 SOL4 LA4 SOL4 MI4
-    LA4 LA4 DO5 SI4 LA4 SOL4 LA4 SOL4 MI4
-    RE5 RE5 FA5 RE5 SI4 DO5 MI5
-    DO5 SOL4 MI4 SOL4 FA4 RE4 DO4
-  `) },
-  { title: "Probar todas las teclas", notes: Array.from({ length: 25 }, (_, index) => 84 - index) }
-];
-
 export function validateCustomSongs(value) {
   if (!Array.isArray(value)) throw new Error("El repertorio guardado no es una lista.");
   return value.map((song) => {
@@ -47,4 +28,38 @@ export function validateCustomSongs(value) {
     }
     return { title: song.title.trim(), notes: [...song.notes] };
   });
+}
+
+export function validatePublishedCatalog(value) {
+  if (!value || value.version !== 1 || !Array.isArray(value.songs)) {
+    throw new Error('El repertorio debe contener "version": 1 y una lista "songs".');
+  }
+  const songs = value.songs.map((song, index) => {
+    if (!song || !Array.isArray(song.notes) || song.notes.some((note) => typeof note !== "string")) {
+      throw new Error(`Las notas de la canción ${index + 1} deben ser una lista de textos.`);
+    }
+    const notes = song.notes.map((note) => {
+      const parsed = parseNotes(note);
+      if (parsed.length !== 1) throw new Error(`Cada elemento de la canción ${index + 1} debe contener una sola nota.`);
+      return parsed[0];
+    });
+    return { title: song.title, notes };
+  });
+  return validateCustomSongs(songs);
+}
+
+export async function loadPublishedCatalog() {
+  const response = await fetch(new URL("./canciones.json", import.meta.url), { cache: "no-store" });
+  if (!response.ok) throw new Error(`No se pudo cargar canciones.json (${response.status}).`);
+  return validatePublishedCatalog(await response.json());
+}
+
+export function exportCatalog(songs) {
+  return {
+    version: 1,
+    songs: validateCustomSongs(songs).map((song) => ({
+      title: song.title,
+      notes: song.notes.map((midi) => describePitch(440 * 2 ** ((midi - 69) / 12)).name)
+    }))
+  };
 }

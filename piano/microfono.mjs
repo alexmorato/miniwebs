@@ -1,6 +1,6 @@
 import { detectPitch, describePitch, rms } from "./tono.mjs";
 import { Cancion } from "./cancion.mjs";
-import { BUILT_IN_SONGS, parseNotes, validateCustomSongs } from "./repertorio.mjs";
+import { exportCatalog, loadPublishedCatalog, parseNotes, validateCustomSongs } from "./repertorio.mjs";
 import { highlightStaff, renderStaff, staffWindow } from "./pentagrama.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -13,13 +13,15 @@ const error = $("error");
 const threshold = $("threshold");
 const keys = new Map();
 const positions = new Map();
-let song = new Cancion();
+let song = new Cancion([]);
 let renderedStaffSong = null;
 let renderedStaffStart = -1;
 let renderedStaffMode = "";
 let renderedStaffPosition = 0;
 const fallingNotes = [];
 let songPlaying = false;
+let builtInSongs = [];
+let builtInSongsLoaded = false;
 let customSongs = [];
 let catalogAvailable = true;
 const catalogKey = "piano.canciones.v1";
@@ -136,7 +138,7 @@ function saveCustomSongs(next) {
 function renderCatalog() {
   const list = $("song-list");
   list.replaceChildren();
-  [...BUILT_IN_SONGS, ...customSongs].forEach((item, index) => {
+  [...builtInSongs, ...customSongs].forEach((item, index) => {
     const card = document.createElement("div");
     card.className = "song-card";
     const button = document.createElement("button");
@@ -148,7 +150,7 @@ function renderCatalog() {
     button.append(count);
     button.addEventListener("click", () => chooseSong(item));
     card.append(button);
-    if (index >= BUILT_IN_SONGS.length) {
+    if (index >= builtInSongs.length) {
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "delete-song";
@@ -157,7 +159,7 @@ function renderCatalog() {
       remove.disabled = !catalogAvailable;
       remove.addEventListener("click", () => {
         if (!window.confirm(`¿Eliminar «${item.title}» de este navegador?`)) return;
-        const remaining = customSongs.filter((_, customIndex) => customIndex !== index - BUILT_IN_SONGS.length);
+        const remaining = customSongs.filter((_, customIndex) => customIndex !== index - builtInSongs.length);
         if (saveCustomSongs(remaining)) {
           catalogMessage("Canción eliminada.");
           renderCatalog();
@@ -179,6 +181,22 @@ try {
   catalogMessage("No se ha podido leer el repertorio guardado. Las canciones originales siguen disponibles; no se sobrescribirán los datos guardados.");
 }
 renderCatalog();
+
+async function loadSongs() {
+  try {
+    builtInSongs = await loadPublishedCatalog();
+    builtInSongsLoaded = true;
+    renderCatalog();
+    $("export-catalog").disabled = !catalogAvailable;
+  } catch (err) {
+    console.error("No se pudo cargar el repertorio publicado:", err);
+    $("published-error").textContent = `No se han podido cargar las canciones publicadas. Recarga la página. ${err.message}`;
+    $("published-error").hidden = false;
+  } finally {
+    $("catalog-loading").hidden = true;
+  }
+}
+loadSongs();
 
 function renderSong() {
   for (const key of keys.values()) key.classList.remove("target");
@@ -395,6 +413,23 @@ $("song-form").addEventListener("submit", (event) => {
     }
   } catch (err) {
     catalogMessage(err.message);
+  }
+});
+$("export-catalog").addEventListener("click", () => {
+  if (!builtInSongsLoaded || !catalogAvailable) return;
+  try {
+    const catalog = exportCatalog([...builtInSongs, ...customSongs]);
+    const blob = new Blob([`${JSON.stringify(catalog, null, 2)}\n`], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "canciones.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    catalogMessage("Repertorio exportado.");
+  } catch (err) {
+    console.error("No se pudo exportar el repertorio:", err);
+    catalogMessage(`No se ha podido exportar el repertorio: ${err.message}`);
   }
 });
 $("song-manual").addEventListener("click", () => {

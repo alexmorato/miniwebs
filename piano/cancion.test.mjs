@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Cancion, ESTRELLITA } from "./cancion.mjs";
-import { BUILT_IN_SONGS, parseNotes, validateCustomSongs } from "./repertorio.mjs";
+import { readFile } from "node:fs/promises";
+import { Cancion } from "./cancion.mjs";
+import { exportCatalog, loadPublishedCatalog, parseNotes, validateCustomSongs, validatePublishedCatalog } from "./repertorio.mjs";
+
+const originalCatalog = JSON.parse(await readFile(new URL("./canciones.json", import.meta.url), "utf8"));
+const builtInSongs = validatePublishedCatalog(originalCatalog);
 
 test("admite notas escritas con distintas separaciones y alteraciones", () => {
   assert.deepEqual(parseNotes("do4, FA#4; Sib4\nDO6"), [60, 66, 70, 84]);
@@ -24,15 +28,72 @@ test("valida canciones guardadas antes de utilizarlas", () => {
 });
 
 test("el repertorio incluye las canciones solicitadas con notas en el teclado", () => {
-  assert.deepEqual(BUILT_IN_SONGS.map((item) => item.title), ["Estrellita", "Cumpleaños feliz", "Noche de paz", "Probar todas las teclas"]);
-  assert.ok(BUILT_IN_SONGS.every((item) => item.notes.length && item.notes.every((midi) => midi >= 60 && midi <= 84)));
-  assert.deepEqual(BUILT_IN_SONGS[1].notes.slice(0, 6), [67, 67, 69, 67, 72, 71]);
-  assert.deepEqual(BUILT_IN_SONGS[2].notes.slice(0, 4), [67, 69, 67, 64]);
+  assert.deepEqual(builtInSongs.map((item) => item.title), ["Estrellita", "Cumpleaños feliz", "Noche de paz", "Jingle bells", "We wish you a merry Christmas", "Deck the halls", "Rudolf el reno", "Probar todas las teclas"]);
+  assert.deepEqual(builtInSongs[0].notes, [
+    60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60,
+    67, 67, 65, 65, 64, 64, 62, 67, 67, 65, 65, 64, 64, 62,
+    60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60
+  ]);
+  assert.deepEqual(builtInSongs[1].notes, parseNotes("SOL4 SOL4 LA4 SOL4 DO5 SI4 SOL4 SOL4 LA4 SOL4 RE5 DO5 SOL4 SOL4 SOL5 MI5 DO5 SI4 LA4 FA5 FA5 MI5 DO5 RE5 DO5"));
+  assert.deepEqual(builtInSongs[2].notes, parseNotes("SOL4 LA4 SOL4 MI4 SOL4 LA4 SOL4 MI4 RE5 RE5 SI4 DO5 DO5 SOL4 LA4 LA4 DO5 SI4 LA4 SOL4 LA4 SOL4 MI4 LA4 LA4 DO5 SI4 LA4 SOL4 LA4 SOL4 MI4 RE5 RE5 FA5 RE5 SI4 DO5 MI5 DO5 SOL4 MI4 SOL4 FA4 RE4 DO4"));
+  assert.deepEqual(builtInSongs[3].notes, parseNotes(`
+    MI4 MI4 MI4 MI4 MI4 MI4
+    MI4 SOL4 DO4 RE4 MI4
+    FA4 FA4 FA4 FA4 FA4 MI4 MI4
+    MI4 RE4 RE4 MI4 RE4 SOL4
+    MI4 MI4 MI4 MI4 MI4 MI4
+    MI4 SOL4 DO4 RE4 MI4
+    FA4 FA4 FA4 FA4 FA4 MI4 MI4
+    SOL4 SOL4 FA4 RE4 DO4
+  `));
+  assert.deepEqual(builtInSongs[4].notes, parseNotes(`
+    RE4 SOL4 SOL4 LA4 SOL4 FA#4 MI4 MI4
+    MI4 LA4 LA4 SI4 LA4 SOL4 FA#4 RE4
+    RE4 SI4 SI4 DO5 SI4 LA4 SOL4 MI4 RE4 RE4 MI4 LA4 FA#4 SOL4
+    RE4 SOL4 SOL4 SOL4 FA#4 FA#4 SOL4 FA#4 MI4 RE4
+    LA4 SI4 LA4 SOL4 RE5 RE5 MI4 MI4 MI4 LA4 FA#4 SOL4
+  `));
+  assert.deepEqual(builtInSongs[5].notes, parseNotes(`
+    RE5 DO5 SI4 LA4 SOL4 LA4 SI4 SOL4
+    LA4 SI4 DO5 LA4 SI4 LA4 SOL4 FA#4 SOL4
+    RE5 DO5 SI4 LA4 SOL4 LA4 SI4 SOL4
+    LA4 SI4 DO5 LA4 SI4 LA4 SOL4 FA#4 SOL4
+  `));
+  assert.deepEqual(builtInSongs[6].notes, parseNotes(`
+    SOL5 LA5 SOL5 MI5 DO6 LA5 SOL5
+    SOL5 LA5 SOL5 LA5 SOL5 DO6 SI5
+    FA5 SOL5 FA5 RE5 SI4 LA4 SOL4
+    SOL5 LA5 SOL5 LA5 SOL5 LA5 MI5
+  `));
 });
 
 test("el ejercicio recorre todas las teclas de DO6 a DO4, incluyendo las negras", () => {
-  const exercise = BUILT_IN_SONGS.find((item) => item.title === "Probar todas las teclas");
+  const exercise = builtInSongs.find((item) => item.title === "Probar todas las teclas");
   assert.deepEqual(exercise.notes, Array.from({ length: 25 }, (_, index) => 84 - index));
+});
+
+test("valida el formato JSON y no acepta varias notas en un elemento", () => {
+  assert.throws(() => validatePublishedCatalog({ version: 2, songs: [] }), /version/);
+  assert.throws(() => validatePublishedCatalog({ version: 1, songs: [{ title: "X", notes: [60] }] }), /lista de textos/);
+  assert.throws(() => validatePublishedCatalog({ version: 1, songs: [{ title: "X", notes: ["DO4 RE4", "MI4"] }] }), /una sola nota/);
+  assert.throws(() => validatePublishedCatalog({ version: 1, songs: [{ title: "X", notes: ["DO4", ""] }] }), /al menos una nota/);
+});
+
+test("exporta canciones publicadas y personales en un JSON reutilizable", () => {
+  const songs = [...builtInSongs, { title: "Personal", notes: [60, 70, 84] }];
+  const exported = exportCatalog(songs);
+  assert.deepEqual(exported.songs.at(-1), { title: "Personal", notes: ["DO4", "LA#4", "DO6"] });
+  assert.deepEqual(validatePublishedCatalog(exported), songs);
+});
+
+test("comunica un fallo de carga del JSON publicado", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => ({ ok: false, status: 404 });
+    await assert.rejects(loadPublishedCatalog(), /canciones.json \(404\)/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("espera la nota correcta y no repite una nota sostenida", () => {
@@ -69,9 +130,10 @@ test("avanzar manualmente bloquea el sonido actual y reiniciar vuelve al princip
 });
 
 test("la melodía completa termina tras todas sus notas", () => {
-  const song = new Cancion();
-  assert.equal(ESTRELLITA.length, 42);
-  for (const midi of ESTRELLITA) {
+  const notes = builtInSongs[0].notes;
+  const song = new Cancion(notes);
+  assert.equal(notes.length, 42);
+  for (const midi of notes) {
     song.advance(midi, 0.1, 0);
   }
   assert.equal(song.index, 42);
