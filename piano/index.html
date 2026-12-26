@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17253d">
+  <title>Prueba de piano · Micrófono</title>
+  <link rel="stylesheet" href="piano.css">
+  <script type="module" src="microfono.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">PIANO · PRUEBA DE MICRÓFONO</p>
+      <h1>¿Qué nota estoy tocando?</h1>
+      <p>Coloca la tablet cerca del piano y toca una tecla cada vez.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="detected-title">
+      <div class="topline">
+        <h2 id="detected-title">Nota detectada</h2>
+        <span id="status" class="status" role="status">Micrófono apagado</span>
+      </div>
+      <div class="note-display" aria-live="polite">
+        <strong id="note">—</strong>
+        <span id="detail">Pulsa «Encender micrófono» para empezar</span>
+      </div>
+      <div id="keyboard" class="keyboard" aria-label="Teclado de DO4 a DO6"></div>
+      <p class="keyboard-help">El teclado muestra de DO4 a DO6. También se detectan notas fuera de ese tramo.</p>
+      <div class="controls">
+        <button id="toggle" type="button">Encender micrófono</button>
+        <div class="volume">
+          <label for="level">Sonido recibido</label>
+          <meter id="level" min="0" max="0.2" value="0">0</meter>
+        </div>
+      </div>
+      <label class="sensitivity" for="threshold">
+        Ruido mínimo para escuchar: <output id="threshold-value">0,8 %</output>
+        <input id="threshold" type="range" min="0.2" max="5" step="0.1" value="0.8">
+      </label>
+      <p class="hint">Si no detecta notas suaves, baja el umbral. Si detecta ruido sin tocar, súbelo.</p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="instructions">
+      <h2>Cómo probarlo</h2>
+      <ol>
+        <li>Permite el micrófono y toca la escala de DO, despacio.</li>
+        <li>Prueba notas repetidas y después una canción conocida.</li>
+        <li>Repite con el ruido habitual de casa y comprueba si la nota coincide.</li>
+      </ol>
+      <p>Una sola nota cada vez, sin pedal ni auriculares en el piano. Las notas repetidas pueden aparecer como una nota sostenida: esta prueba no cuenta pulsaciones.</p>
+      <p>El audio se analiza en esta tablet; no se graba ni se envía. Para usar el micrófono, abre la web mediante HTTPS o localhost.</p>
+    </section>
+  </main>
+</body>
+</html>
