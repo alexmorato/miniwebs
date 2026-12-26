@@ -15,6 +15,19 @@ header p, .instructions p { line-height: 1.5; }
 .eyebrow { color: #546a91; font-weight: 800; font-size: .75rem; letter-spacing: .12em; }
 .panel, .instructions { background: white; border-radius: 1.25rem; padding: clamp(1rem, 3vw, 2rem); box-shadow: 0 8px 32px #24466a14; }
 .song { padding: 1rem; }
+.song-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; margin-top: 1rem; }
+.song-card { border: 1px solid #d5e0f0; border-radius: .8rem; padding: .6rem; }
+.song-choice { width: 100%; text-align: left; }
+.song-choice small { display: block; margin-top: .3rem; font-weight: 400; }
+.delete-song { padding: .3rem .5rem; min-height: 2.5rem; margin-top: .35rem; background: transparent; color: #724149; }
+.catalog-message { color: #724149; line-height: 1.4; }
+.song-editor { margin-top: 1.5rem; border-top: 1px solid #d5e0f0; padding-top: 1rem; }
+.song-editor summary { cursor: pointer; color: #2453bc; font-weight: 700; }
+.song-editor form { display: grid; gap: .5rem; margin-top: 1rem; max-width: 42rem; }
+.song-editor label { font-weight: 700; }
+.song-editor input, .song-editor textarea { width: 100%; font: inherit; padding: .7rem; border: 1px solid #9aacc3; border-radius: .5rem; }
+.song-editor button { justify-self: start; }
+.back-button { min-height: 2.5rem; padding: .4rem .7rem; background: #e8effb; color: #244b9e; }
 .panel + .panel { margin-top: 1.2rem; }
 .instructions { margin-top: 1.2rem; }
 .instructions li { margin: .5rem 0; }
@@ -37,11 +50,11 @@ header p, .instructions p { line-height: 1.5; }
 .keyboard { height: clamp(80px, 11vw, 110px); display: flex; position: relative; }
 .key { position: relative; border: 1px solid #9aacc3; border-radius: 0 0 .4rem .4rem; }
 .key.white { background: #fff; flex: 1; display: flex; align-items: end; justify-content: center; padding-bottom: .4rem; font-size: clamp(.55rem, 1.5vw, .85rem); font-weight: 700; }
-.key.black { position: absolute; z-index: 1; top: 0; height: 62%; width: 4%; background: #253149; transform: translateX(-50%); }
+.key.black { position: absolute; z-index: 1; top: 0; height: 62%; width: 4%; background: #253149; transform: translateX(-50%); display: flex; align-items: end; justify-content: center; padding-bottom: .3rem; color: white; font-size: clamp(.42rem, 1vw, .65rem); font-weight: 700; }
 .key.target { background: #b7cffd; border-color: #2453bc; box-shadow: inset 0 0 0 2px #2453bc; }
 .key.black.target { background: #426ed1; }
 .key.active { background: #7ddfc0; border-color: #159768; color: #103f31; }
-.key.black.active { background: #138c6b; }
+.key.black.active { background: #138c6b; color: white; }
 .keyboard-help, .hint { color: #5a6c85; font-size: .88rem; line-height: 1.4; }
 .controls { margin-top: 1.5rem; }
 button { border: 0; border-radius: .8rem; background: #2453bc; color: white; padding: 1rem 1.4rem; min-height: 3.5rem; font: inherit; font-weight: 750; cursor: pointer; }

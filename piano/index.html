@@ -4,20 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17253d">
-  <title>Estrellita · Piano</title>
+  <title>Mis canciones · Piano</title>
   <link rel="stylesheet" href="piano.css">
   <script type="module" src="microfono.mjs"></script>
 </head>
 <body>
   <main>
     <header>
-      <p class="eyebrow">PIANO · PRIMERA CANCIÓN</p>
-      <h1>Vamos a tocar Estrellita</h1>
+      <p class="eyebrow">PIANO · MIS CANCIONES</p>
+      <h1>Vamos a tocar el piano</h1>
       <p>Coloca la tablet cerca del piano y toca una tecla cada vez.</p>
     </header>
 
-    <section class="panel song" aria-labelledby="song-title">
+    <section id="song-picker" class="panel" aria-labelledby="picker-title">
+      <h2 id="picker-title" tabindex="-1">Elige una canción</h2>
+      <div id="song-list" class="song-list"></div>
+      <p id="catalog-message" class="catalog-message" role="status"></p>
+      <details class="song-editor">
+        <summary>Añadir una canción</summary>
+        <form id="song-form">
+          <label for="new-title">Nombre de la canción</label>
+          <input id="new-title" type="text" maxlength="80" required>
+          <label for="new-notes">Notas, separadas por espacios o comas</label>
+          <textarea id="new-notes" rows="4" required placeholder="DO4 DO4 SOL4 SOL4 LA4 LA4 SOL4"></textarea>
+          <p class="hint">Usa notas de DO4 a DO6, también con # o b: DO4, FA#4, SIb4. Las canciones se guardan solo en este navegador.</p>
+          <button type="submit">Guardar canción</button>
+        </form>
+      </details>
+    </section>
+
+    <section id="song-view" class="panel song" aria-labelledby="song-title" hidden>
       <div class="topline">
+        <button id="back-to-songs" class="back-button" type="button">← Canciones</button>
         <h2 id="song-title">Estrellita</h2>
         <span id="song-progress" class="status">Lista para empezar</span>
       </div>
@@ -41,7 +59,7 @@
       <p class="hint">En notas repetidas, suelta la tecla y vuelve a tocarla. Si no avanza, pulsa «Lo he tocado».</p>
     </section>
 
-    <section class="panel" aria-labelledby="detected-title">
+    <section id="detector-view" class="panel" aria-labelledby="detected-title" hidden>
       <div class="topline">
         <h2 id="detected-title">Nota detectada</h2>
         <span id="status" class="status" role="status">Micrófono apagado</span>
@@ -63,7 +81,7 @@
       <p class="hint">Si no detecta notas suaves, baja el umbral. Si detecta ruido sin tocar, súbelo.</p>
     </section>
 
-    <section class="instructions">
+    <section id="instructions" class="instructions" hidden>
       <h2>Cómo probarlo</h2>
       <ol>
         <li>Enciende el micrófono, permite su uso y pulsa «Empezar canción».</li>

@@ -16,6 +16,15 @@ test("reconoce notas centrales y sus octavas", () => {
   }
 });
 
+test("distingue todas las notas del teclado mostrado, incluidos los sostenidos", () => {
+  for (let midi = 60; midi <= 84; midi++) {
+    const frequency = 440 * 2 ** ((midi - 69) / 12);
+    const actual = detectPitch(tone(frequency), 48000);
+    assert.ok(actual !== null, `No se detectó MIDI ${midi}`);
+    assert.equal(describePitch(actual).midi, midi);
+  }
+});
+
 test("reconoce un tono con armónicos a otra frecuencia de muestreo", () => {
   const actual = detectPitch(tone(329.63, 44100, 0.7), 44100);
   assert.ok(actual !== null);

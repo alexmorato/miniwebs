@@ -1,5 +1,6 @@
 import { detectPitch, describePitch, rms } from "./tono.mjs";
 import { Cancion } from "./cancion.mjs";
+import { BUILT_IN_SONGS, parseNotes, validateCustomSongs } from "./repertorio.mjs";
 
 const $ = (id) => document.getElementById(id);
 const toggle = $("toggle");
@@ -11,9 +12,12 @@ const error = $("error");
 const threshold = $("threshold");
 const keys = new Map();
 const positions = new Map();
-const song = new Cancion();
+let song = new Cancion();
 const fallingNotes = [];
 let songPlaying = false;
+let customSongs = [];
+let catalogAvailable = true;
+const catalogKey = "piano.canciones.v1";
 let stream = null;
 let context = null;
 let frame = 0;
@@ -40,6 +44,7 @@ for (let midi = 60; midi <= 84; midi++) {
     whiteCount++;
   } else if (blackNotes.has(pitch)) {
     key.classList.add("black");
+    key.textContent = midiName(midi).replace(/\d+$/, "");
     key.style.left = `${whiteCount / 15 * 100}%`;
     positions.set(midi, whiteCount / 15 * 100);
   }
@@ -50,6 +55,92 @@ for (let midi = 60; midi <= 84; midi++) {
 function midiName(midi) {
   return describePitch(440 * 2 ** ((midi - 69) / 12)).name;
 }
+
+function catalogMessage(message) {
+  $("catalog-message").textContent = message;
+}
+
+function chooseSong(selected) {
+  song = new Cancion(selected.notes);
+  songPlaying = false;
+  fallingNotes.length = 0;
+  $("falling-notes").replaceChildren();
+  $("falling-notes").dataset.empty = "true";
+  for (const key of keys.values()) key.classList.remove("target");
+  $("song-title").textContent = selected.title;
+  $("song-progress").textContent = "Lista para empezar";
+  $("song-prompt").textContent = "Cuando quieras…";
+  $("song-note").textContent = "♪";
+  $("song-message").textContent = "Enciende el micrófono y empieza la canción.";
+  error.hidden = true;
+  $("next-notes").textContent = "";
+  $("song-start").textContent = "Empezar canción";
+  $("song-manual").hidden = true;
+  $("song-picker").hidden = true;
+  $("song-view").hidden = false;
+  $("detector-view").hidden = false;
+  $("instructions").hidden = false;
+  $("back-to-songs").focus();
+}
+
+function saveCustomSongs(next) {
+  try {
+    localStorage.setItem(catalogKey, JSON.stringify(next));
+    customSongs = next;
+    return true;
+  } catch (err) {
+    console.error("No se pudo guardar el repertorio:", err);
+    catalogMessage("No se han podido guardar las canciones en este navegador. Comprueba el almacenamiento disponible.");
+    return false;
+  }
+}
+
+function renderCatalog() {
+  const list = $("song-list");
+  list.replaceChildren();
+  [...BUILT_IN_SONGS, ...customSongs].forEach((item, index) => {
+    const card = document.createElement("div");
+    card.className = "song-card";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "song-choice";
+    button.textContent = item.title;
+    const count = document.createElement("small");
+    count.textContent = `${item.notes.length} notas`;
+    button.append(count);
+    button.addEventListener("click", () => chooseSong(item));
+    card.append(button);
+    if (index >= BUILT_IN_SONGS.length) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "delete-song";
+      remove.textContent = "Eliminar";
+      remove.setAttribute("aria-label", `Eliminar ${item.title}`);
+      remove.disabled = !catalogAvailable;
+      remove.addEventListener("click", () => {
+        if (!window.confirm(`¿Eliminar «${item.title}» de este navegador?`)) return;
+        const remaining = customSongs.filter((_, customIndex) => customIndex !== index - BUILT_IN_SONGS.length);
+        if (saveCustomSongs(remaining)) {
+          catalogMessage("Canción eliminada.");
+          renderCatalog();
+        }
+      });
+      card.append(remove);
+    }
+    list.append(card);
+  });
+}
+
+try {
+  const saved = localStorage.getItem(catalogKey);
+  if (saved !== null) customSongs = validateCustomSongs(JSON.parse(saved));
+} catch (err) {
+  console.error("No se pudo leer el repertorio:", err);
+  catalogAvailable = false;
+  $("song-form").querySelector("button").disabled = true;
+  catalogMessage("No se ha podido leer el repertorio guardado. Las canciones originales siguen disponibles; no se sobrescribirán los datos guardados.");
+}
+renderCatalog();
 
 function renderSong() {
   for (const key of keys.values()) key.classList.remove("target");
@@ -223,6 +314,31 @@ $("song-start").addEventListener("click", () => {
   songPlaying = true;
   song.reset(candidate ?? currentMidi, currentLevel, performance.now());
   renderSong();
+});
+$("back-to-songs").addEventListener("click", () => {
+  songPlaying = false;
+  stop();
+  $("song-view").hidden = true;
+  $("detector-view").hidden = true;
+  $("instructions").hidden = true;
+  $("song-picker").hidden = false;
+  $("picker-title").focus();
+});
+$("song-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!catalogAvailable) return;
+  try {
+    const title = $("new-title").value.trim();
+    const notes = parseNotes($("new-notes").value);
+    const [item] = validateCustomSongs([{ title, notes }]);
+    if (saveCustomSongs([...customSongs, item])) {
+      renderCatalog();
+      event.target.reset();
+      catalogMessage(`«${item.title}» se ha añadido en este navegador.`);
+    }
+  } catch (err) {
+    catalogMessage(err.message);
+  }
 });
 $("song-manual").addEventListener("click", () => {
   song.advance(candidate ?? currentMidi, currentLevel, performance.now());

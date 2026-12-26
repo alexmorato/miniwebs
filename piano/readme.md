@@ -1,12 +1,26 @@
-# Estrellita con micrófono
+# Canciones de piano con micrófono
 
-Prototipo independiente para tocar *Estrellita* nota a nota: la web espera a la nota indicada y permite avanzar manualmente si no la reconoce. También muestra la nota detectada, la frecuencia, la desviación respecto a la afinación y el nivel de entrada. No graba ni envía el audio. No necesita dependencias ni compilación.
+Prototipo independiente para tocar canciones nota a nota: la web espera a la nota indicada y permite avanzar manualmente si no la reconoce. Incluye *Estrellita*, *Cumpleaños feliz*, *Noche de paz* y el ejercicio **Probar todas las teclas**; las dos últimas canciones usan las secuencias existentes de [TapSongs](../tapsongs/songs.json). También muestra la nota detectada, la frecuencia, la desviación respecto a la afinación y el nivel de entrada. No graba ni envía el audio. No necesita dependencias ni compilación.
 
 ## Usar en la tablet
 
 Publica la carpeta `piano` en un alojamiento estático con **HTTPS** y abre `index.html` en Chrome para Android. Pulsa **Encender micrófono** y acepta el permiso. Para detenerlo, pulsa **Apagar micrófono**; también se detiene al salir de la página o pasar a otra aplicación.
 
-Pulsa **Empezar canción** y toca la nota que se muestra, con el DO central como DO4. Las notas aparecen sobre sus teclas: la que está abajo es la actual y las de arriba son las siguientes. Al acertar, bajan una posición y vuelven a esperar; no hay una velocidad impuesta. Las notas repetidas se muestran como bloques separados. La tecla azul indica la nota esperada y la verde la nota detectada. La canción avanza al reconocer la nota correcta, sin evaluar el ritmo ni penalizar errores. **Lo he tocado** permite continuar manualmente, también sin micrófono; **Volver al principio** reinicia la canción.
+Elige una canción, pulsa **Empezar canción** y toca la nota que se muestra, con el DO central como DO4. Las notas aparecen sobre sus teclas: la que está abajo es la actual y las de arriba son las siguientes. Al acertar, bajan una posición y vuelven a esperar; no hay una velocidad impuesta. Las notas repetidas se muestran como bloques separados. La tecla azul indica la nota esperada y la verde la nota detectada. La canción avanza al reconocer la nota correcta, sin evaluar el ritmo ni penalizar errores. **Lo he tocado** permite continuar manualmente, también sin micrófono; **Volver al principio** reinicia la canción y **Canciones** regresa al selector y apaga el micrófono.
+
+**Probar todas las teclas** recorre de forma descendente las 25 teclas mostradas, desde DO6 hasta DO4, incluidas las negras. Las teclas negras se nombran con sostenidos: por ejemplo, DO#4 es la misma tecla que REb4.
+
+## Añadir canciones
+
+En el selector, abre **Añadir una canción**, escribe un título y las notas, y pulsa **Guardar canción**. Se pueden separar por espacios, comas, punto y coma o saltos de línea. Por ejemplo:
+
+```text
+DO4 DO4 SOL4 SOL4 LA4 LA4 SOL4
+```
+
+Admite sostenidos y bemoles como `FA#4` o `SIb4`, entre DO4 y DO6, con un máximo de 400 notas. Los bemoles se muestran mediante su sostenido equivalente. Las canciones añadidas pueden eliminarse desde el selector; las originales no se modifican.
+
+Se guardan en el almacenamiento local de ese navegador y origen: no se sincronizan con otros dispositivos y pueden perderse al borrar los datos del navegador. La web no modifica los archivos publicados. Si el almacenamiento falla o contiene datos inválidos, se muestra un aviso y no se sobrescribe el repertorio guardado.
 
 El micrófono solo funciona en un contexto seguro: HTTPS o `localhost`. Abrir la dirección HTTP de la IP del ordenador desde la tablet **no** permite usarlo. Un archivo abierto directamente tampoco es una forma fiable de probarlo.
 

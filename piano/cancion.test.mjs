@@ -1,6 +1,39 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Cancion, ESTRELLITA } from "./cancion.mjs";
+import { BUILT_IN_SONGS, parseNotes, validateCustomSongs } from "./repertorio.mjs";
+
+test("admite notas escritas con distintas separaciones y alteraciones", () => {
+  assert.deepEqual(parseNotes("do4, FA#4; Sib4\nDO6"), [60, 66, 70, 84]);
+});
+
+test("rechaza canciones vacías, notas inválidas y notas fuera del teclado", () => {
+  assert.throws(() => parseNotes("  "), /al menos una nota/);
+  assert.throws(() => parseNotes("DO4 PIANO4"), /PIANO4/);
+  assert.throws(() => parseNotes("DO4 SI6"), /fuera del teclado/);
+  assert.throws(() => parseNotes("DOb4"), /fuera del teclado/);
+  assert.throws(() => parseNotes("DO4 ".repeat(401)), /máximo 400/);
+});
+
+test("valida canciones guardadas antes de utilizarlas", () => {
+  assert.deepEqual(validateCustomSongs([{ title: " Mi canción ", notes: [60, 70, 84] }]),
+    [{ title: "Mi canción", notes: [60, 70, 84] }]);
+  assert.throws(() => validateCustomSongs([{ title: "", notes: [60] }]), /no válidos/);
+  assert.throws(() => validateCustomSongs([{ title: "Canción", notes: [85] }]), /no válidos/);
+  assert.throws(() => validateCustomSongs({}), /no es una lista/);
+});
+
+test("el repertorio incluye las canciones solicitadas con notas en el teclado", () => {
+  assert.deepEqual(BUILT_IN_SONGS.map((item) => item.title), ["Estrellita", "Cumpleaños feliz", "Noche de paz", "Probar todas las teclas"]);
+  assert.ok(BUILT_IN_SONGS.every((item) => item.notes.length && item.notes.every((midi) => midi >= 60 && midi <= 84)));
+  assert.deepEqual(BUILT_IN_SONGS[1].notes.slice(0, 6), [67, 67, 69, 67, 72, 71]);
+  assert.deepEqual(BUILT_IN_SONGS[2].notes.slice(0, 4), [67, 69, 67, 64]);
+});
+
+test("el ejercicio recorre todas las teclas de DO6 a DO4, incluyendo las negras", () => {
+  const exercise = BUILT_IN_SONGS.find((item) => item.title === "Probar todas las teclas");
+  assert.deepEqual(exercise.notes, Array.from({ length: 25 }, (_, index) => 84 - index));
+});
 
 test("espera la nota correcta y no repite una nota sostenida", () => {
   const song = new Cancion([60, 60, 67]);
