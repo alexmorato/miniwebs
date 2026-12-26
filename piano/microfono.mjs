@@ -1,6 +1,7 @@
 import { detectPitch, describePitch, rms } from "./tono.mjs";
 import { Cancion } from "./cancion.mjs";
 import { BUILT_IN_SONGS, parseNotes, validateCustomSongs } from "./repertorio.mjs";
+import { renderStaff } from "./pentagrama.mjs";
 
 const $ = (id) => document.getElementById(id);
 const toggle = $("toggle");
@@ -80,7 +81,16 @@ function chooseSong(selected) {
   $("song-view").hidden = false;
   $("detector-view").hidden = false;
   $("instructions").hidden = false;
+  document.querySelector("main").classList.toggle("staff-enabled", $("show-staff").checked);
+  updateStaff();
   $("back-to-songs").focus();
+}
+
+function updateStaff() {
+  if ($("show-staff").checked) {
+    const index = songPlaying ? song.index : 0;
+    renderStaff($("staff"), song.notes.slice(index, index + 5));
+  }
 }
 
 function saveCustomSongs(next) {
@@ -148,6 +158,7 @@ function renderSong() {
   next.replaceChildren();
   $("song-manual").hidden = !songPlaying || song.expected === null;
   if (!songPlaying) return;
+  updateStaff();
 
   $("falling-notes").dataset.empty = "false";
   if (!fallingNotes.length) {
@@ -315,6 +326,15 @@ $("song-start").addEventListener("click", () => {
   song.reset(candidate ?? currentMidi, currentLevel, performance.now());
   renderSong();
 });
+$("show-staff").addEventListener("change", (event) => {
+  const enabled = event.target.checked;
+  $("staff-panel").hidden = !enabled;
+  document.querySelector("main").classList.toggle("staff-enabled", enabled);
+  updateStaff();
+});
+$("show-falling").addEventListener("change", (event) => {
+  $("falling-notes").hidden = !event.target.checked;
+});
 $("back-to-songs").addEventListener("click", () => {
   songPlaying = false;
   stop();
@@ -322,6 +342,7 @@ $("back-to-songs").addEventListener("click", () => {
   $("detector-view").hidden = true;
   $("instructions").hidden = true;
   $("song-picker").hidden = false;
+  document.querySelector("main").classList.remove("staff-enabled");
   $("picker-title").focus();
 });
 $("song-form").addEventListener("submit", (event) => {

@@ -51,7 +51,25 @@
         <button id="song-manual" class="secondary" type="button" hidden>Lo he tocado ▶</button>
       </div>
       <p id="error" class="error" role="alert" hidden></p>
+      <div class="guide-options" aria-label="Ayudas visuales">
+        <label><input id="show-staff" type="checkbox"> Mostrar pentagrama</label>
+        <label><input id="show-falling" type="checkbox" checked> Mostrar notas que bajan</label>
+      </div>
       <div class="piano-guide">
+        <div id="staff-panel" class="staff-panel" hidden>
+          <p>Clave de sol · posición de las notas, sin ritmo</p>
+          <svg id="staff" viewBox="0 0 570 185" role="img" aria-label="Pentagrama en clave de sol">
+            <g stroke="#53627a" stroke-width="1.5">
+              <line x1="25" x2="555" y1="55" y2="55"></line>
+              <line x1="25" x2="555" y1="75" y2="75"></line>
+              <line x1="25" x2="555" y1="95" y2="95"></line>
+              <line x1="25" x2="555" y1="115" y2="115"></line>
+              <line x1="25" x2="555" y1="135" y2="135"></line>
+            </g>
+            <text x="35" y="139" font-family="serif" font-size="110" fill="#17253d" aria-hidden="true">𝄞</text>
+            <g class="staff-notes"></g>
+          </svg>
+        </div>
         <div id="falling-notes" class="falling-notes" data-empty="true" aria-hidden="true"></div>
         <div id="keyboard" class="keyboard" aria-label="Teclado de DO4 a DO6"></div>
       </div>

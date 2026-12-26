@@ -10,6 +10,8 @@ Elige una canción, pulsa **Empezar canción** y toca la nota que se muestra, co
 
 **Probar todas las teclas** recorre de forma descendente las 25 teclas mostradas, desde DO6 hasta DO4, incluidas las negras. Las teclas negras se nombran con sostenidos: por ejemplo, DO#4 es la misma tecla que REb4.
 
+Activa **Mostrar pentagrama** para ver la nota actual resaltada y hasta cuatro siguientes en clave de sol, con sus nombres y sostenidos. El pentagrama muestra las alturas, no la duración ni el ritmo. Puedes desmarcar **Mostrar notas que bajan** para ocultar esa ayuda; el teclado sigue visible. Las opciones se mantienen al cambiar de canción durante la sesión y vuelven a su estado inicial al recargar.
+
 ## Añadir canciones
 
 En el selector, abre **Añadir una canción**, escribe un título y las notas, y pulsa **Guardar canción**. Se pueden separar por espacios, comas, punto y coma o saltos de línea. Por ejemplo:
@@ -48,7 +50,7 @@ La prueba estima la nota predominante, no detecta acordes. Para notas repetidas 
 
 ```powershell
 Set-Location "D:\GIT\alex\miniwebs\piano"
-node --test tono.test.mjs cancion.test.mjs
+node --test tono.test.mjs cancion.test.mjs pentagrama.test.mjs
 ```
 
 Los tests usan señales sintéticas. La prueba real con el teclado y la tablet es necesaria para valorar la fiabilidad y la respuesta a notas repetidas.

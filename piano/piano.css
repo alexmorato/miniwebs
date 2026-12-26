@@ -37,6 +37,17 @@ header p, .instructions p { line-height: 1.5; }
 .song-target { min-height: 3.8rem; display: flex; gap: .75rem; align-items: center; justify-content: center; flex-wrap: wrap; text-align: center; }
 .song-target strong { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.05; color: #2453bc; }
 .song-target span { color: #546580; }
+.guide-options { display: flex; justify-content: center; gap: .5rem 1.5rem; flex-wrap: wrap; margin: .4rem 0; color: #354c6d; font-size: .9rem; }
+.guide-options label { display: flex; align-items: center; gap: .4rem; cursor: pointer; min-height: 2rem; }
+.guide-options input { width: 1.2rem; height: 1.2rem; accent-color: #2453bc; }
+.staff-panel { text-align: center; }
+.staff-panel p { margin: .1rem 0; color: #546580; font-size: .8rem; }
+.staff-panel svg { display: block; width: 100%; max-width: 430px; max-height: 140px; margin: auto; }
+.staff-enabled > header { display: none; }
+.staff-enabled .song-target { min-height: 3rem; }
+.staff-enabled .guide-options { margin: .2rem 0; }
+.staff-enabled .falling-notes { height: 108px; }
+.staff-enabled .keyboard { height: 80px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .falling-notes { position: relative; height: 180px; overflow: hidden; border-bottom: 3px solid #2453bc; border-radius: .6rem .6rem 0 0; background: repeating-linear-gradient(to right, #eef3fb 0, #eef3fb calc(100% / 15 - 1px), #d9e3f2 calc(100% / 15 - 1px), #d9e3f2 calc(100% / 15)); }
 .falling-notes[data-empty="true"]::after { content: "Pulsa «Empezar canción»"; position: absolute; inset: 0; display: grid; place-items: center; color: #546580; }
