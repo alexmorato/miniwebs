@@ -57,17 +57,27 @@
       </div>
       <div class="piano-guide">
         <div id="staff-panel" class="staff-panel" hidden>
-          <p>Clave de sol · posición de las notas, sin ritmo</p>
-          <svg id="staff" viewBox="0 0 570 185" role="img" aria-label="Pentagrama en clave de sol">
+          <div class="staff-controls">
+            <fieldset>
+              <legend class="visually-hidden">Desplazamiento del pentagrama</legend>
+              <label><input id="staff-overlap" type="radio" name="staff-mode" value="overlap" checked> Solape de 3 notas</label>
+              <label><input id="staff-scroll" type="radio" name="staff-mode" value="scroll"> Desplazamiento suave</label>
+            </fieldset>
+            <p id="staff-mode-hint">Las 3 sombreadas pasan al siguiente bloque.</p>
+          </div>
+          <svg id="staff" viewBox="0 0 810 185" role="img" aria-label="Pentagrama en clave de sol">
+            <defs>
+              <clipPath id="staff-viewport"><rect x="75" y="0" width="735" height="185"></rect></clipPath>
+            </defs>
             <g stroke="#53627a" stroke-width="1.5">
-              <line x1="25" x2="555" y1="55" y2="55"></line>
-              <line x1="25" x2="555" y1="75" y2="75"></line>
-              <line x1="25" x2="555" y1="95" y2="95"></line>
-              <line x1="25" x2="555" y1="115" y2="115"></line>
-              <line x1="25" x2="555" y1="135" y2="135"></line>
+              <line x1="16" x2="800" y1="55" y2="55"></line>
+              <line x1="16" x2="800" y1="75" y2="75"></line>
+              <line x1="16" x2="800" y1="95" y2="95"></line>
+              <line x1="16" x2="800" y1="115" y2="115"></line>
+              <line x1="16" x2="800" y1="135" y2="135"></line>
             </g>
-            <text x="35" y="139" font-family="serif" font-size="110" fill="#17253d" aria-hidden="true">𝄞</text>
-            <g class="staff-notes"></g>
+            <text x="20" y="139" font-family="serif" font-size="110" fill="#17253d" aria-hidden="true">𝄞</text>
+            <g clip-path="url(#staff-viewport)"><g class="staff-notes"></g></g>
           </svg>
         </div>
         <div id="falling-notes" class="falling-notes" data-empty="true" aria-hidden="true"></div>

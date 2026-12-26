@@ -10,7 +10,12 @@ Elige una canción, pulsa **Empezar canción** y toca la nota que se muestra, co
 
 **Probar todas las teclas** recorre de forma descendente las 25 teclas mostradas, desde DO6 hasta DO4, incluidas las negras. Las teclas negras se nombran con sostenidos: por ejemplo, DO#4 es la misma tecla que REb4.
 
-Activa **Mostrar pentagrama** para ver la nota actual resaltada y hasta cuatro siguientes en clave de sol, con sus nombres y sostenidos. El pentagrama muestra las alturas, no la duración ni el ritmo. Puedes desmarcar **Mostrar notas que bajan** para ocultar esa ayuda; el teclado sigue visible. Las opciones se mantienen al cambiar de canción durante la sesión y vuelven a su estado inicial al recargar.
+Activa **Mostrar pentagrama** para ver notas en clave de sol, con sus nombres y sostenidos. Puedes elegir cómo avanza:
+
+- **Solape de 3 notas:** muestra hasta 16 notas; las tres últimas aparecen sombreadas cuando hay un bloque posterior. Al llegar a ellas se carga el siguiente bloque, que empieza con esas mismas tres notas. No se repiten ni se saltan al tocar.
+- **Desplazamiento suave:** las notas se desplazan hacia la izquierda después de cada acierto y la siguiente queda resaltada. No avanzan por tiempo: la canción sigue esperando.
+
+El pentagrama muestra las alturas, no la duración ni el ritmo; los bloques no son compases. Puedes desmarcar **Mostrar notas que bajan** para ocultar esa ayuda; el teclado sigue visible. Las opciones se mantienen al cambiar de canción durante la sesión y vuelven a su estado inicial al recargar.
 
 ## Añadir canciones
 

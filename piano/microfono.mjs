@@ -1,7 +1,7 @@
 import { detectPitch, describePitch, rms } from "./tono.mjs";
 import { Cancion } from "./cancion.mjs";
 import { BUILT_IN_SONGS, parseNotes, validateCustomSongs } from "./repertorio.mjs";
-import { renderStaff } from "./pentagrama.mjs";
+import { highlightStaff, renderStaff, staffWindow } from "./pentagrama.mjs";
 
 const $ = (id) => document.getElementById(id);
 const toggle = $("toggle");
@@ -14,6 +14,10 @@ const threshold = $("threshold");
 const keys = new Map();
 const positions = new Map();
 let song = new Cancion();
+let renderedStaffSong = null;
+let renderedStaffStart = -1;
+let renderedStaffMode = "";
+let renderedStaffPosition = 0;
 const fallingNotes = [];
 let songPlaying = false;
 let customSongs = [];
@@ -89,7 +93,31 @@ function chooseSong(selected) {
 function updateStaff() {
   if ($("show-staff").checked) {
     const index = songPlaying ? song.index : 0;
-    renderStaff($("staff"), song.notes.slice(index, index + 5));
+    const scrolling = $("staff-scroll").checked;
+    const mode = scrolling ? "scroll" : "overlap";
+    const page = scrolling
+      ? { start: 0, notes: song.notes, current: index < song.notes.length ? index : -1, hasNext: false }
+      : staffWindow(song.notes, index);
+    const rebuild = renderedStaffSong !== song || renderedStaffStart !== page.start || renderedStaffMode !== mode;
+    const position = scrolling ? Math.min(index, song.notes.length - 1) : 0;
+    const layer = $("staff").querySelector(".staff-notes");
+    if (rebuild) {
+      renderStaff($("staff"), page.notes);
+      renderedStaffSong = song;
+      renderedStaffStart = page.start;
+      renderedStaffMode = mode;
+    }
+    if (rebuild || position < renderedStaffPosition) layer.style.transition = "none";
+    layer.style.transform = `translateX(${-position * 44}px)`;
+    if (rebuild || position < renderedStaffPosition) {
+      layer.getBoundingClientRect();
+      layer.style.transition = "";
+    }
+    renderedStaffPosition = position;
+    highlightStaff($("staff"), page.current, {
+      previewFrom: page.hasNext ? 13 : -1,
+      pastBefore: scrolling ? position : 0
+    });
   }
 }
 
@@ -335,6 +363,14 @@ $("show-staff").addEventListener("change", (event) => {
 $("show-falling").addEventListener("change", (event) => {
   $("falling-notes").hidden = !event.target.checked;
 });
+for (const id of ["staff-overlap", "staff-scroll"]) {
+  $(id).addEventListener("change", () => {
+    $("staff-mode-hint").textContent = $("staff-scroll").checked
+      ? "Las notas se desplazan al tocar; no hay ritmo obligatorio."
+      : "Las 3 sombreadas pasan al siguiente bloque.";
+    updateStaff();
+  });
+}
 $("back-to-songs").addEventListener("click", () => {
   songPlaying = false;
   stop();

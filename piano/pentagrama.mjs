@@ -3,6 +3,20 @@ import { describePitch } from "./tono.mjs";
 const STEPS = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
 const SHARPS = new Set([1, 3, 6, 8, 10]);
 const SVG_NS = "http://www.w3.org/2000/svg";
+const PAGE_SIZE = 16;
+const OVERLAP = 3;
+const PAGE_STEP = PAGE_SIZE - OVERLAP;
+
+export function staffWindow(notes, index) {
+  const lastStart = Math.ceil(Math.max(0, notes.length - PAGE_SIZE) / PAGE_STEP) * PAGE_STEP;
+  const start = Math.min(Math.floor(index / PAGE_STEP) * PAGE_STEP, lastStart);
+  return {
+    start,
+    notes: notes.slice(start, start + PAGE_SIZE),
+    current: index < notes.length ? index - start : -1,
+    hasNext: start + PAGE_SIZE < notes.length
+  };
+}
 
 export function staffNote(midi) {
   if (!Number.isInteger(midi) || midi < 60 || midi > 84) {
@@ -34,24 +48,32 @@ export function renderStaff(svg, notes) {
   const layer = svg.querySelector(".staff-notes");
   layer.replaceChildren();
   const doc = svg.ownerDocument;
-  notes.slice(0, 5).forEach((midi, index) => {
+  notes.forEach((midi, index) => {
     const note = staffNote(midi);
-    const x = 145 + index * 100;
-    const color = index === 0 ? "#2453bc" : "#17253d";
-    if (index === 0) {
-      layer.append(element(doc, "rect", { x: x - 38, y: 3, width: 76, height: 174, rx: 12, fill: "#dce9ff", opacity: ".6" }));
-    }
+    const x = 110 + index * 44;
+    const group = element(doc, "g", { class: "staff-note", "data-name": note.name });
+    group.append(element(doc, "rect", { class: "staff-highlight", x: x - 21, y: 3, width: 42, height: 174, rx: 8, fill: "#dce9ff", opacity: ".6" }));
     for (const y of note.ledgerLines) {
-      layer.append(element(doc, "line", { x1: x - 15, x2: x + 15, y1: y, y2: y, stroke: color, "stroke-width": 2 }));
+      group.append(element(doc, "line", { x1: x - 15, x2: x + 15, y1: y, y2: y, stroke: "currentColor", "stroke-width": 2 }));
     }
     if (note.sharp) {
-      layer.append(element(doc, "text", { x: x - 30, y: note.y + 9, fill: color, "font-size": 28, "font-family": "serif" }, "♯"));
+      group.append(element(doc, "text", { x: x - 28, y: note.y + 9, fill: "currentColor", "font-size": 28, "font-family": "serif" }, "♯"));
     }
-    layer.append(element(doc, "ellipse", { cx: x, cy: note.y, rx: 10, ry: 6, fill: color, transform: `rotate(-15 ${x} ${note.y})` }));
-    layer.append(element(doc, "text", { x, y: 180, "text-anchor": "middle", fill: color, "font-size": 16, "font-weight": index === 0 ? "700" : "400" }, note.name));
+    group.append(element(doc, "ellipse", { cx: x, cy: note.y, rx: 9, ry: 6, fill: "currentColor", transform: `rotate(-15 ${x} ${note.y})` }));
+    group.append(element(doc, "text", { x, y: 180, "text-anchor": "middle", fill: "currentColor", "font-size": 13 }, note.name));
+    layer.append(group);
   });
-  const names = notes.slice(0, 5).map((midi) => staffNote(midi).name);
-  svg.setAttribute("aria-label", names.length
+}
+
+export function highlightStaff(svg, current, { previewFrom = -1, pastBefore = 0 } = {}) {
+  const groups = [...svg.querySelectorAll(".staff-note")];
+  groups.forEach((group, index) => {
+    group.classList.toggle("current", index === current);
+    group.classList.toggle("preview", previewFrom >= 0 && index >= previewFrom);
+    group.classList.toggle("past", index < pastBefore);
+  });
+  const names = groups.slice(current, current + 5).map((group) => group.getAttribute("data-name"));
+  svg.setAttribute("aria-label", current >= 0
     ? `Pentagrama en clave de sol. Nota actual: ${names[0]}.${names.length > 1 ? ` Siguientes: ${names.slice(1).join(", ")}.` : ""}`
-    : "Pentagrama en clave de sol, sin notas pendientes.");
+    : "Pentagrama en clave de sol. Canción terminada.");
 }
