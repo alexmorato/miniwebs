@@ -1,4 +1,5 @@
 import { detectPitch, describePitch, rms } from "./tono.mjs";
+import { Cancion } from "./cancion.mjs";
 
 const $ = (id) => document.getElementById(id);
 const toggle = $("toggle");
@@ -9,6 +10,10 @@ const level = $("level");
 const error = $("error");
 const threshold = $("threshold");
 const keys = new Map();
+const positions = new Map();
+const song = new Cancion();
+const fallingNotes = [];
+let songPlaying = false;
 let stream = null;
 let context = null;
 let frame = 0;
@@ -18,6 +23,7 @@ let candidate = null;
 let candidateCount = 0;
 let silenceCount = 0;
 let currentMidi = null;
+let currentLevel = 0;
 
 const whiteNotes = [0, 2, 4, 5, 7, 9, 11];
 const blackNotes = new Set([1, 3, 6, 8, 10]);
@@ -30,13 +36,62 @@ for (let midi = 60; midi <= 84; midi++) {
   if (whiteNotes.includes(pitch)) {
     key.classList.add("white");
     key.textContent = describePitch(440 * 2 ** ((midi - 69) / 12)).name;
+    positions.set(midi, (whiteCount + 0.5) / 15 * 100);
     whiteCount++;
   } else if (blackNotes.has(pitch)) {
     key.classList.add("black");
     key.style.left = `${whiteCount / 15 * 100}%`;
+    positions.set(midi, whiteCount / 15 * 100);
   }
   keys.set(midi, key);
   $("keyboard").append(key);
+}
+
+function midiName(midi) {
+  return describePitch(440 * 2 ** ((midi - 69) / 12)).name;
+}
+
+function renderSong() {
+  for (const key of keys.values()) key.classList.remove("target");
+  const next = $("next-notes");
+  next.replaceChildren();
+  $("song-manual").hidden = !songPlaying || song.expected === null;
+  if (!songPlaying) return;
+
+  $("falling-notes").dataset.empty = "false";
+  if (!fallingNotes.length) {
+    song.notes.forEach((midi) => {
+      const item = document.createElement("span");
+      item.className = "falling-note";
+      item.textContent = midiName(midi);
+      item.style.left = `${positions.get(midi)}%`;
+      $("falling-notes").append(item);
+      fallingNotes.push(item);
+    });
+  }
+  fallingNotes.forEach((item, index) => {
+    item.style.bottom = `${(index - song.index) * 36}px`;
+    item.classList.toggle("current", index === song.index);
+  });
+
+  if (song.expected === null) {
+    $("song-progress").textContent = "Canción terminada";
+    $("song-prompt").textContent = "¡Lo has conseguido!";
+    $("song-note").textContent = "★";
+    $("song-message").textContent = "¡Enhorabuena!";
+    $("song-start").textContent = "Tocar otra vez";
+    return;
+  }
+
+  $("song-progress").textContent = `${song.index + 1} / ${song.notes.length}`;
+  $("song-prompt").textContent = "Toca";
+  $("song-note").textContent = midiName(song.expected);
+  $("song-message").textContent = song.blockedMidi === song.expected
+    ? "Suelta y vuelve a tocar la misma nota"
+    : "Te espero";
+  keys.get(song.expected)?.classList.add("target");
+  next.textContent = song.notes.slice(song.index + 1, song.index + 5).map(midiName).join(", ");
+  $("song-start").textContent = "Volver al principio";
 }
 
 function showNote(pitch, frequency) {
@@ -66,6 +121,7 @@ function stop(message = "Micrófono apagado") {
   candidateCount = 0;
   silenceCount = 0;
   lastAnalysis = 0;
+  currentLevel = 0;
   showNote(null);
   detail.textContent = "Pulsa «Encender micrófono» para empezar";
   level.value = 0;
@@ -128,8 +184,10 @@ async function start() {
       if (time - lastAnalysis >= 70) {
         lastAnalysis = time;
         analyser.getFloatTimeDomainData(samples);
-        level.value = rms(samples);
-        const frequency = detectPitch(samples, context.sampleRate, Number(threshold.value) / 100);
+        currentLevel = rms(samples);
+        level.value = currentLevel;
+        const noiseThreshold = Number(threshold.value) / 100;
+        const frequency = detectPitch(samples, context.sampleRate, noiseThreshold);
         if (frequency !== null) {
           const pitch = describePitch(frequency);
           silenceCount = 0;
@@ -140,6 +198,12 @@ async function start() {
           candidate = null;
           candidateCount = 0;
           if (++silenceCount >= 3 && currentMidi !== null) showNote(null);
+        }
+        if (songPlaying) {
+          const previousBlock = song.blockedMidi;
+          const stableMidi = candidateCount >= 2 ? candidate : null;
+          const advanced = song.observe(stableMidi, currentLevel, time, noiseThreshold);
+          if (advanced || previousBlock !== song.blockedMidi) renderSong();
         }
       }
       frame = requestAnimationFrame(tick);
@@ -155,6 +219,15 @@ async function start() {
   }
 }
 
+$("song-start").addEventListener("click", () => {
+  songPlaying = true;
+  song.reset(candidate ?? currentMidi, currentLevel, performance.now());
+  renderSong();
+});
+$("song-manual").addEventListener("click", () => {
+  song.advance(candidate ?? currentMidi, currentLevel, performance.now());
+  renderSong();
+});
 toggle.addEventListener("click", () => {
   if (stream) stop();
   else start();

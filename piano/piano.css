@@ -6,25 +6,40 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { max-width: 1000px; margin: auto; padding: 1.5rem; }
-header { margin-bottom: 1.5rem; }
-h1 { margin: .2rem 0; font-size: clamp(1.8rem, 4vw, 2.8rem); }
+main { max-width: 1000px; margin: auto; padding: 1rem; }
+header { margin-bottom: .75rem; }
+header p { margin: .3rem 0; }
+h1 { margin: .2rem 0; font-size: clamp(1.5rem, 3vw, 2rem); }
 h2 { font-size: 1.15rem; margin: 0; }
 header p, .instructions p { line-height: 1.5; }
 .eyebrow { color: #546a91; font-weight: 800; font-size: .75rem; letter-spacing: .12em; }
 .panel, .instructions { background: white; border-radius: 1.25rem; padding: clamp(1rem, 3vw, 2rem); box-shadow: 0 8px 32px #24466a14; }
+.song { padding: 1rem; }
+.panel + .panel { margin-top: 1.2rem; }
 .instructions { margin-top: 1.2rem; }
 .instructions li { margin: .5rem 0; }
 .topline, .controls { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .status { background: #eaf0f9; color: #354c6d; padding: .5rem .8rem; border-radius: 2rem; font-size: .9rem; font-weight: 700; }
 .status.listening { background: #dcf6e8; color: #12643d; }
+.song-target { min-height: 3.8rem; display: flex; gap: .75rem; align-items: center; justify-content: center; flex-wrap: wrap; text-align: center; }
+.song-target strong { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.05; color: #2453bc; }
+.song-target span { color: #546580; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.falling-notes { position: relative; height: 180px; overflow: hidden; border-bottom: 3px solid #2453bc; border-radius: .6rem .6rem 0 0; background: repeating-linear-gradient(to right, #eef3fb 0, #eef3fb calc(100% / 15 - 1px), #d9e3f2 calc(100% / 15 - 1px), #d9e3f2 calc(100% / 15)); }
+.falling-notes[data-empty="true"]::after { content: "Pulsa «Empezar canción»"; position: absolute; inset: 0; display: grid; place-items: center; color: #546580; }
+.falling-note { position: absolute; width: calc(100% / 15 - 2px); height: 30px; transform: translateX(-50%); display: grid; place-items: center; border-radius: .45rem; background: #789beb; color: #fff; font-size: clamp(.55rem, 1.5vw, .85rem); font-weight: 800; transition: bottom .25s ease, background-color .25s ease; }
+.falling-note.current { background: #2453bc; box-shadow: inset 0 0 0 2px #173a8d; }
+.song-actions { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; margin: .4rem 0 .75rem; }
+.secondary { background: #e8effb; color: #244b9e; }
 .note-display { min-height: 10rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .note-display strong { font-size: clamp(4.5rem, 12vw, 7rem); line-height: 1; color: #2453bc; }
 .note-display span { color: #546580; margin-top: .5rem; }
-.keyboard { height: clamp(100px, 17vw, 165px); display: flex; position: relative; }
+.keyboard { height: clamp(80px, 11vw, 110px); display: flex; position: relative; }
 .key { position: relative; border: 1px solid #9aacc3; border-radius: 0 0 .4rem .4rem; }
 .key.white { background: #fff; flex: 1; display: flex; align-items: end; justify-content: center; padding-bottom: .4rem; font-size: clamp(.55rem, 1.5vw, .85rem); font-weight: 700; }
 .key.black { position: absolute; z-index: 1; top: 0; height: 62%; width: 4%; background: #253149; transform: translateX(-50%); }
+.key.target { background: #b7cffd; border-color: #2453bc; box-shadow: inset 0 0 0 2px #2453bc; }
+.key.black.target { background: #426ed1; }
 .key.active { background: #7ddfc0; border-color: #159768; color: #103f31; }
 .key.black.active { background: #138c6b; }
 .keyboard-help, .hint { color: #5a6c85; font-size: .88rem; line-height: 1.4; }
@@ -41,4 +56,7 @@ meter { width: 100%; height: 1.5rem; }
 @media (max-width: 500px) {
   main { padding: .8rem; }
   .controls button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .falling-note { transition: none; }
 }

@@ -4,17 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17253d">
-  <title>Prueba de piano · Micrófono</title>
+  <title>Estrellita · Piano</title>
   <link rel="stylesheet" href="piano.css">
   <script type="module" src="microfono.mjs"></script>
 </head>
 <body>
   <main>
     <header>
-      <p class="eyebrow">PIANO · PRUEBA DE MICRÓFONO</p>
-      <h1>¿Qué nota estoy tocando?</h1>
+      <p class="eyebrow">PIANO · PRIMERA CANCIÓN</p>
+      <h1>Vamos a tocar Estrellita</h1>
       <p>Coloca la tablet cerca del piano y toca una tecla cada vez.</p>
     </header>
+
+    <section class="panel song" aria-labelledby="song-title">
+      <div class="topline">
+        <h2 id="song-title">Estrellita</h2>
+        <span id="song-progress" class="status">Lista para empezar</span>
+      </div>
+      <div class="song-target" aria-live="polite">
+        <span id="song-prompt">Cuando quieras…</span>
+        <strong id="song-note">♪</strong>
+        <span id="song-message">Enciende el micrófono y empieza la canción.</span>
+      </div>
+      <div id="next-notes" class="visually-hidden" aria-label="Notas siguientes"></div>
+      <div class="song-actions">
+        <button id="toggle" type="button">Encender micrófono</button>
+        <button id="song-start" type="button">Empezar canción</button>
+        <button id="song-manual" class="secondary" type="button" hidden>Lo he tocado ▶</button>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div class="piano-guide">
+        <div id="falling-notes" class="falling-notes" data-empty="true" aria-hidden="true"></div>
+        <div id="keyboard" class="keyboard" aria-label="Teclado de DO4 a DO6"></div>
+      </div>
+      <p class="keyboard-help">Las notas bajan hacia su tecla. Azul: toca ahora. Verde: nota detectada.</p>
+      <p class="hint">En notas repetidas, suelta la tecla y vuelve a tocarla. Si no avanza, pulsa «Lo he tocado».</p>
+    </section>
 
     <section class="panel" aria-labelledby="detected-title">
       <div class="topline">
@@ -25,10 +50,7 @@
         <strong id="note">—</strong>
         <span id="detail">Pulsa «Encender micrófono» para empezar</span>
       </div>
-      <div id="keyboard" class="keyboard" aria-label="Teclado de DO4 a DO6"></div>
-      <p class="keyboard-help">El teclado muestra de DO4 a DO6. También se detectan notas fuera de ese tramo.</p>
       <div class="controls">
-        <button id="toggle" type="button">Encender micrófono</button>
         <div class="volume">
           <label for="level">Sonido recibido</label>
           <meter id="level" min="0" max="0.2" value="0">0</meter>
@@ -39,17 +61,16 @@
         <input id="threshold" type="range" min="0.2" max="5" step="0.1" value="0.8">
       </label>
       <p class="hint">Si no detecta notas suaves, baja el umbral. Si detecta ruido sin tocar, súbelo.</p>
-      <p id="error" class="error" role="alert" hidden></p>
     </section>
 
     <section class="instructions">
       <h2>Cómo probarlo</h2>
       <ol>
-        <li>Permite el micrófono y toca la escala de DO, despacio.</li>
-        <li>Prueba notas repetidas y después una canción conocida.</li>
-        <li>Repite con el ruido habitual de casa y comprueba si la nota coincide.</li>
+        <li>Enciende el micrófono, permite su uso y pulsa «Empezar canción».</li>
+        <li>Toca la nota que aparece. La canción espera a que aciertes.</li>
+        <li>Si una nota repetida no avanza, pulsa «Lo he tocado» y sigue disfrutando.</li>
       </ol>
-      <p>Una sola nota cada vez, sin pedal ni auriculares en el piano. Las notas repetidas pueden aparecer como una nota sostenida: esta prueba no cuenta pulsaciones.</p>
+      <p>Una sola nota cada vez, sin pedal ni auriculares en el piano. El reconocimiento de pulsaciones repetidas es aproximado y depende del sonido y del entorno.</p>
       <p>El audio se analiza en esta tablet; no se graba ni se envía. Para usar el micrófono, abre la web mediante HTTPS o localhost.</p>
     </section>
   </main>
