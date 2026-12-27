@@ -28,7 +28,7 @@ test("valida canciones guardadas antes de utilizarlas", () => {
 });
 
 test("el repertorio incluye las canciones solicitadas con notas en el teclado", () => {
-  assert.deepEqual(builtInSongs.map((item) => item.title), ["Estrellita", "Cumpleaños feliz", "Noche de paz", "Jingle bells", "We wish you a merry Christmas", "Deck the halls", "Rudolf el reno", "Probar todas las teclas"]);
+  assert.deepEqual(builtInSongs.map((item) => item.title), ["Estrellita", "Cumpleaños feliz", "Noche de paz", "Jingle bells", "We wish you a merry Christmas", "Deck the halls", "Rudolf el reno", "La marimorena", "Los peces en el río", "Mi burrito sabanero", "Probar todas las teclas"]);
   assert.deepEqual(builtInSongs[0].notes, [
     60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60,
     67, 67, 65, 65, 64, 64, 62, 67, 67, 65, 65, 64, 64, 62,
@@ -65,6 +65,49 @@ test("el repertorio incluye las canciones solicitadas con notas en el teclado", 
     FA5 SOL5 FA5 RE5 SI4 LA4 SOL4
     SOL5 LA5 SOL5 LA5 SOL5 LA5 MI5
   `));
+  const marimorenaChorus = parseNotes(`
+    DO4 DO4 DO4 RE4 MI4 MI4 SOL4 SOL4 SOL4 SOL4 FA4 RE4
+    FA4 FA4 MI4 FA4 SOL4 LA4 SOL4 FA4 MI4 RE4 RE4 DO4
+  `);
+  const marimorenaVerse = parseNotes(`
+    SOL4 DO5 DO5 DO5 DO5 SI4 RE5 DO5
+    LA4 SI4 DO5 RE5 DO5 SI4 LA4 SOL4
+    SOL4 DO5 SI4 LA4 SI4 LA4 SOL4
+    LA4 SOL4 SOL4 SOL4 SOL4 FA4 MI4 RE4 DO4
+  `);
+  assert.deepEqual(builtInSongs[7].notes, [
+    ...marimorenaChorus, ...marimorenaVerse, ...marimorenaChorus, ...marimorenaVerse, ...marimorenaChorus
+  ]);
+  assert.deepEqual(builtInSongs[8].notes, parseNotes(`
+    DO5 DO5 DO5 DO5 SI4 LA4 SI4 LA4 SI4 SOL#4 MI4
+    RE5 RE5 RE5 RE5 DO5 SI4 DO5 SI4 DO5 SI4 LA4
+    DO5 DO5 DO5 DO5 SI4 LA4 SI4 LA4 SI4 SOL#4 MI4
+    RE5 RE5 RE5 RE5 DO5 SI4 DO5 SI4 DO5 SI4 LA4
+    LA4 SI4 DO5 DO5 DO5 DO5 DO5 DO5
+    DO5 RE5 DO5 RE5 DO5 SI4 SI4
+    SI4 DO5 RE5 DO5 RE5 DO5 SI4 SI4
+    LA4 SOL#4 LA4 SI4 DO5 LA4 LA4
+    DO5 DO5 DO5 DO5 DO5 DO5 RE5 DO5 RE5 DO5 SI4
+    DO5 RE5 DO5 RE5 DO5 SI4 SI4 LA4 SOL#4 LA4 SI4 DO5 LA4
+  `));
+  const burritoVerse = parseNotes(`
+    SOL4 SOL4 SOL4 SOL4 SOL4 SOL4 SOL4 DO5 DO5
+    DO5 DO5 LA4 LA4 SOL4 LA4 SI4
+  `);
+  const burritoChorus = parseNotes(`
+    SOL4 SOL4 SOL4 SOL4 SOL4 SOL4
+    SI4 SI4 LA4 LA4 SOL4 FA#4 SOL4
+  `);
+  const burritoEnding = parseNotes(`
+    SI4 SI4 SI4 SI4 LA4 LA4 SOL4 SOL4
+    SI4 SI4 SI4 SI4 LA4 LA4 SOL4
+    SOL4 SOL4 SOL4 SOL4 SOL4 SOL4 SI4 SOL4
+    FA#4 SI4 LA4 SOL4 FA#4 LA4 SOL4
+  `);
+  const burritoSection = [...burritoVerse, ...burritoVerse, ...burritoChorus, ...burritoChorus];
+  assert.deepEqual(builtInSongs[9].notes, [
+    ...burritoSection, ...burritoSection, ...burritoSection, ...burritoEnding, ...burritoEnding
+  ]);
 });
 
 test("el ejercicio recorre todas las teclas de DO6 a DO4, incluyendo las negras", () => {

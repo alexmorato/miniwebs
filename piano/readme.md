@@ -1,6 +1,6 @@
 # Canciones de piano con micrófono
 
-Prototipo independiente para tocar canciones nota a nota: la web espera a la nota indicada y permite avanzar manualmente si no la reconoce. Incluye *Estrellita*, *Cumpleaños feliz*, *Noche de paz*, *Jingle bells*, *We wish you a merry Christmas*, *Deck the halls*, *Rudolf el reno* y el ejercicio **Probar todas las teclas**; *Cumpleaños feliz* y *Noche de paz* usan las secuencias existentes de [TapSongs](../tapsongs/songs.json). También muestra la nota detectada, la frecuencia, la desviación respecto a la afinación y el nivel de entrada. No graba ni envía el audio. No necesita dependencias ni compilación.
+Prototipo independiente para tocar canciones nota a nota: la web espera a la nota indicada y permite avanzar manualmente si no la reconoce. Incluye *Estrellita*, *Cumpleaños feliz*, *Noche de paz*, *Jingle bells*, *We wish you a merry Christmas*, *Deck the halls*, *Rudolf el reno*, *La marimorena*, *Los peces en el río*, *Mi burrito sabanero* y el ejercicio **Probar todas las teclas**; *Cumpleaños feliz*, *Noche de paz* y *Los peces en el río* usan las secuencias existentes de [TapSongs](../tapsongs/songs.json). También muestra la nota detectada, la frecuencia, la desviación respecto a la afinación y el nivel de entrada. No graba ni envía el audio. No necesita dependencias ni compilación.
 
 ## Usar en la tablet
 
