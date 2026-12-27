@@ -7,7 +7,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { max-width: 1000px; margin: auto; padding: 1rem; }
-header { margin-bottom: .75rem; }
+header { margin-bottom: .75rem; padding-right: 3rem; }
 header p { margin: .3rem 0; }
 h1 { margin: .2rem 0; font-size: clamp(1.5rem, 3vw, 2rem); }
 h2 { font-size: 1.15rem; margin: 0; }
@@ -58,6 +58,7 @@ header p, .instructions p { line-height: 1.5; }
 .staff-enabled > header { display: none; }
 .staff-enabled { padding-top: .5rem; }
 .staff-enabled .song { padding-top: .6rem; }
+.staff-enabled .song > .topline { padding-right: 3rem; }
 .staff-enabled .song-target { min-height: 2.6rem; }
 .staff-enabled .song-target strong { font-size: 2.6rem; }
 .staff-enabled .guide-options { margin: .2rem 0; }
@@ -88,6 +89,8 @@ header p, .instructions p { line-height: 1.5; }
 button { border: 0; border-radius: .8rem; background: #2453bc; color: white; padding: 1rem 1.4rem; min-height: 3.5rem; font: inherit; font-weight: 750; cursor: pointer; }
 button:disabled { opacity: .6; cursor: wait; }
 button:focus-visible, input:focus-visible { outline: 3px solid #ed9b32; outline-offset: 3px; }
+.fullscreen-button { position: absolute; top: .8rem; right: .8rem; z-index: 3; width: 2.75rem; min-height: 2.75rem; padding: 0; background: #e8effb; color: #244b9e; font-size: 1.5rem; line-height: 1; }
+.fullscreen-button:disabled { cursor: not-allowed; }
 .volume { flex: 1; min-width: 13rem; }
 .volume label { display: block; font-size: .9rem; font-weight: 700; }
 meter { width: 100%; height: 1.5rem; }

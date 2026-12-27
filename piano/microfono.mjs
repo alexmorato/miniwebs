@@ -11,6 +11,7 @@ const detail = $("detail");
 const level = $("level");
 const error = $("error");
 const threshold = $("threshold");
+const fullscreen = $("fullscreen");
 const keys = new Map();
 const positions = new Map();
 let song = new Cancion([]);
@@ -35,6 +36,31 @@ let candidateCount = 0;
 let silenceCount = 0;
 let currentMidi = null;
 let currentLevel = 0;
+
+function updateFullscreenButton() {
+  const active = Boolean(document.fullscreenElement);
+  const label = active ? "Salir de pantalla completa" : "Pantalla completa";
+  fullscreen.disabled = !document.fullscreenEnabled;
+  fullscreen.setAttribute("aria-label", fullscreen.disabled ? "Pantalla completa no disponible" : label);
+  fullscreen.title = fullscreen.disabled ? "Pantalla completa no disponible" : label;
+}
+
+fullscreen.addEventListener("click", async () => {
+  $("fullscreen-error").hidden = true;
+  fullscreen.disabled = true;
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (err) {
+    console.error("No se pudo cambiar la pantalla completa:", err);
+    $("fullscreen-error").textContent = "No se ha podido cambiar el modo de pantalla completa.";
+    $("fullscreen-error").hidden = false;
+  } finally {
+    updateFullscreenButton();
+  }
+});
+document.addEventListener("fullscreenchange", updateFullscreenButton);
+updateFullscreenButton();
 
 const whiteNotes = [0, 2, 4, 5, 7, 9, 11];
 const blackNotes = new Set([1, 3, 6, 8, 10]);

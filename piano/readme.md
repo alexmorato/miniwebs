@@ -6,6 +6,8 @@ Prototipo independiente para tocar canciones nota a nota: la web espera a la not
 
 Publica la carpeta `piano` en un alojamiento estático con **HTTPS** y abre `index.html` en Chrome para Android. Pulsa **Encender micrófono** y acepta el permiso. Para detenerlo, pulsa **Apagar micrófono**; también se detiene al salir de la página o pasar a otra aplicación.
 
+Usa el botón ⛶ de arriba a la derecha para entrar o salir de pantalla completa, si el navegador lo permite.
+
 Elige una canción, pulsa **Empezar canción** y toca la nota que se muestra, con el DO central como DO4. Las notas aparecen sobre sus teclas: la que está abajo es la actual y las de arriba son las siguientes. Al acertar, bajan una posición y vuelven a esperar; no hay una velocidad impuesta. Las notas repetidas se muestran como bloques separados. La tecla azul indica la nota esperada y la verde la nota detectada. La canción avanza al reconocer la nota correcta, sin evaluar el ritmo ni penalizar errores. **Lo he tocado** permite continuar manualmente, también sin micrófono; **Volver al principio** reinicia la canción y **Canciones** regresa al selector y apaga el micrófono.
 
 **Probar todas las teclas** recorre de forma descendente las 25 teclas mostradas, desde DO6 hasta DO4, incluidas las negras. Las teclas negras se nombran con sostenidos: por ejemplo, DO#4 es la misma tecla que REb4.
