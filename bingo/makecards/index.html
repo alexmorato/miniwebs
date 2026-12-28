@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Cartones Bingo Musical</title>
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			padding: 16px;
+			background: #eef3fb;
+			color: #1a2740;
+			font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+		}
+
+		.panel {
+			width: min(210mm, 100%);
+			margin: 0 auto 16px;
+			background: #fff;
+			border: 1px solid #d4dfef;
+			border-radius: 14px;
+			padding: 16px;
+		}
+
+		h1 {
+			margin: 0 0 12px;
+			font-size: 1.6rem;
+		}
+
+		.fields {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+			gap: 12px;
+		}
+
+		.fields .full {
+			grid-column: 1 / -1;
+		}
+
+		label {
+			display: block;
+			margin-bottom: 4px;
+			font-weight: 700;
+			font-size: 0.9rem;
+			color: #587196;
+		}
+
+		input,
+		select,
+		button {
+			min-height: 42px;
+			border-radius: 10px;
+			border: 1px solid #d4dfef;
+			padding: 8px 10px;
+			font: inherit;
+		}
+
+		.fields input,
+		.fields select {
+			width: 100%;
+			background: #fff;
+		}
+
+		.checkbox-field {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.checkbox-field input {
+			width: auto;
+			min-height: auto;
+		}
+
+		.checkbox-field label {
+			margin: 0;
+		}
+
+		.code-row {
+			display: flex;
+			gap: 6px;
+		}
+
+		.code-row input {
+			min-width: 0;
+			text-transform: uppercase;
+		}
+
+		button {
+			border: 0;
+			background: #0f6ecf;
+			color: #fff;
+			font-weight: 800;
+			cursor: pointer;
+		}
+
+		button:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+
+		#status {
+			margin: 12px 0;
+			font-weight: 700;
+			color: #587196;
+		}
+
+		#status.error {
+			color: #bf3a4b;
+		}
+
+		#preview {
+			overflow-x: auto;
+		}
+
+		.sheet {
+			display: grid;
+			width: 194mm;
+			height: 280mm;
+			padding: 8mm;
+			margin: 0 auto 16px;
+			box-sizing: content-box;
+			background: #fff;
+			color: #000;
+			box-shadow: 0 8px 28px rgba(14, 44, 83, 0.16);
+		}
+
+		.song-list {
+			width: 210mm;
+			min-height: 296mm;
+			padding: 8mm;
+			margin: 0 auto 16px;
+			background: #fff;
+			color: #000;
+			box-shadow: 0 8px 28px rgba(14, 44, 83, 0.16);
+		}
+
+		.song-list h2 {
+			margin: 0 0 5mm;
+			font-size: 16pt;
+		}
+
+		.song-list table {
+			width: 100%;
+			border-collapse: collapse;
+			table-layout: fixed;
+			font-size: 10pt;
+		}
+
+		.song-list th,
+		.song-list td {
+			padding: 1.5mm 2mm;
+			border-bottom: 0.2mm solid #ccc;
+			text-align: left;
+			vertical-align: top;
+			overflow-wrap: anywhere;
+		}
+
+		.song-list th:first-child {
+			width: 20%;
+		}
+
+		.song-list th:last-child {
+			width: 30%;
+		}
+
+		.song-list tr {
+			break-inside: avoid;
+		}
+
+		.slot {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-width: 0;
+			min-height: 0;
+		}
+
+		.bingo-card {
+			border: 0.5mm solid #000;
+			border-radius: 3mm;
+			padding: 2mm 3mm;
+			text-align: center;
+		}
+
+		.bingo-card header {
+			height: 8mm;
+			font-size: 13pt;
+			font-weight: 800;
+			line-height: 8mm;
+		}
+
+		.bingo-card footer {
+			height: 5mm;
+			font-size: 7pt;
+			line-height: 5mm;
+			color: #444;
+		}
+
+		.cells {
+			display: grid;
+			border-top: 0.3mm solid #000;
+			border-left: 0.3mm solid #000;
+		}
+
+		.cell {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-width: 0;
+			min-height: 0;
+			overflow: hidden;
+			padding: 1mm;
+			border-right: 0.3mm solid #000;
+			border-bottom: 0.3mm solid #000;
+		}
+
+		.cell-text {
+			width: 100%;
+			line-height: 1.15;
+		}
+
+		.cell-text.wrap-anywhere {
+			overflow-wrap: anywhere;
+		}
+
+		.title {
+			display: block;
+			font-weight: 800;
+		}
+
+		.artist {
+			display: block;
+			margin-top: 0.2em;
+			font-size: 0.8em;
+		}
+
+		.language {
+			display: block;
+			margin-top: 0.2em;
+			font-size: 0.72em;
+		}
+
+		.cell.free {
+			background: #ddd;
+			font-weight: 800;
+			-webkit-print-color-adjust: exact;
+			print-color-adjust: exact;
+		}
+
+		@page {
+			size: A4 portrait;
+			margin: 8mm;
+		}
+
+		@media print {
+			body {
+				padding: 0;
+				background: #fff;
+			}
+
+			.panel {
+				display: none;
+			}
+
+			#preview {
+				overflow: visible;
+			}
+
+			.sheet {
+				margin: 0;
+				padding: 0;
+				box-shadow: none;
+				break-after: page;
+				break-inside: avoid;
+			}
+
+			.song-list {
+				width: auto;
+				min-height: 0;
+				margin: 0;
+				padding: 0;
+				box-shadow: none;
+			}
+		}
+	</style>
+</head>
+<body>
+	<section class="panel">
+		<h1>Generador de cartones - Bingo Musical</h1>
+		<div class="fields">
+			<div class="full">
+				<label for="csvInput">Canciones (songs.csv: titulo,artista,idioma)</label>
+				<input id="csvInput" type="file" accept=".csv,text/csv">
+			</div>
+			<div class="full">
+				<label for="cardTitleInput">Título de los cartones</label>
+				<input id="cardTitleInput" type="text" maxlength="60" value="Bingo Musical">
+			</div>
+			<div class="full checkbox-field">
+				<input id="showLanguageCheckbox" type="checkbox">
+				<label for="showLanguageCheckbox">Mostrar el idioma en los cartones</label>
+			</div>
+			<div>
+				<label for="gridSelect">Cuadrícula</label>
+				<select id="gridSelect">
+					<option value="3x3">3 x 3</option>
+					<option value="4x4" selected>4 x 4</option>
+					<option value="5x5">5 x 5 (centro libre)</option>
+					<option value="3x5">3 filas x 5 columnas</option>
+				</select>
+			</div>
+			<div>
+				<label for="perPageSelect">Cartones por hoja</label>
+				<select id="perPageSelect">
+					<option value="1">1</option>
+					<option value="2" selected>2</option>
+					<option value="4">4</option>
+					<option value="6">6</option>
+				</select>
+			</div>
+			<div>
+				<label for="countInput">Número de cartones</label>
+				<input id="countInput" type="number" min="1" max="500" step="1" value="20">
+			</div>
+			<div>
+				<label for="codeInput">Código</label>
+				<div class="code-row">
+					<input id="codeInput" type="text" maxlength="20" autocomplete="off">
+					<button id="newCodeBtn" type="button">Nuevo</button>
+				</div>
+			</div>
+		</div>
+		<p id="status" role="status">Selecciona el fichero songs.csv.</p>
+		<button id="printBtn" type="button" disabled>Imprimir / Guardar como PDF</button>
+	</section>
+
+	<div id="preview"></div>
+
+	<script>
+		const GRIDS = {
+			"3x3": { rows: 3, cols: 3, free: false },
+			"4x4": { rows: 4, cols: 4, free: false },
+			"5x5": { rows: 5, cols: 5, free: true },
+			"3x5": { rows: 3, cols: 5, free: false }
+		};
+		const PAGE_LAYOUTS = {
+			1: { cols: 1, rows: 1 },
+			2: { cols: 1, rows: 2 },
+			4: { cols: 2, rows: 2 },
+			6: { cols: 2, rows: 3 }
+		};
+		const PAGE_WIDTH_MM = 194;
+		const PAGE_HEIGHT_MM = 280;
+		const MAX_CARDS = 500;
+		const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+		const DEFAULT_CARD_TITLE = "Bingo Musical";
+
+		const ui = {
+			csvInput: document.getElementById("csvInput"),
+			cardTitleInput: document.getElementById("cardTitleInput"),
+			showLanguageCheckbox: document.getElementById("showLanguageCheckbox"),
+			gridSelect: document.getElementById("gridSelect"),
+			perPageSelect: document.getElementById("perPageSelect"),
+			countInput: document.getElementById("countInput"),
+			codeInput: document.getElementById("codeInput"),
+			newCodeBtn: document.getElementById("newCodeBtn"),
+			printBtn: document.getElementById("printBtn"),
+			status: document.getElementById("status"),
+			preview: document.getElementById("preview")
+		};
+
+		let songs = [];
+		let loadNotes = "";
+
+		function decodeCsv(buffer) {
+			try {
+				return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+			} catch {
+				// Excel on Windows usually saves CSV as ANSI.
+				return new TextDecoder("windows-1252").decode(buffer);
+			}
+		}
+
+		function detectDelimiter(text) {
+			const firstLine = (text.split(/\r?\n/).find((line) => line.trim()) || "").replace(/"[^"]*"/g, "");
+			const [best] = [";", "\t", ","]
+				.map((delimiter) => [delimiter, firstLine.split(delimiter).length])
+				.sort((a, b) => b[1] - a[1]);
+			return best[0];
+		}
+
+		function parseCsv(text) {
+			const delimiter = detectDelimiter(text);
+			const rows = [];
+			let row = [];
+			let field = "";
+			let quoted = false;
+
+			for (let i = 0; i < text.length; i += 1) {
+				const char = text[i];
+				if (quoted) {
+					if (char !== '"') {
+						field += char;
+					} else if (text[i + 1] === '"') {
+						field += '"';
+						i += 1;
+					} else {
+						quoted = false;
+					}
+				} else if (char === '"' && !field.trim()) {
+					field = "";
+					quoted = true;
+				} else if (char === delimiter) {
+					row.push(field);
+					field = "";
+				} else if (char === "\n") {
+					row.push(field);
+					rows.push(row);
+					row = [];
+					field = "";
+				} else if (char !== "\r") {
+					field += char;
+				}
+			}
+			row.push(field);
+			rows.push(row);
+
+			return rows
+				.map((cells) => cells.map((cell) => cell.trim()))
+				.filter((cells) => cells.some(Boolean));
+		}
+
+		function normalize(value) {
+			return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+		}
+
+		function readSongs(text) {
+			const rows = parseCsv(text.replace(/^\uFEFF/, ""));
+			let titleIndex = 0;
+			let artistIndex = 1;
+			let languageIndex = 2;
+			let columns = 3;
+
+			const header = (rows[0] || []).map(normalize);
+			const headerTitle = header.findIndex((name) => ["titulo", "title", "cancion", "song"].includes(name));
+			const headerArtist = header.findIndex((name) => ["artista", "artist"].includes(name));
+			const headerLanguage = header.findIndex((name) => ["idioma", "language", "lang"].includes(name));
+			// A single "cancion" cell could be a real song, so require both names or a lone column.
+			if (headerTitle >= 0 && (headerArtist >= 0 || header.length === 1)) {
+				titleIndex = headerTitle;
+				artistIndex = headerArtist;
+				languageIndex = headerLanguage;
+				columns = header.length;
+				rows.shift();
+			}
+
+			const unique = new Map();
+			let duplicates = 0;
+			let extraColumns = 0;
+			for (const cells of rows) {
+				const title = cells[titleIndex] || "";
+				const artist = cells[artistIndex] || "";
+				const language = languageIndex >= 0 ? cells[languageIndex] || "" : "";
+				if (!title) continue;
+				if (cells.slice(columns).some(Boolean)) extraColumns += 1;
+				const key = `${normalize(title)}|${normalize(artist)}|${normalize(language)}`;
+				if (unique.has(key)) duplicates += 1;
+				else unique.set(key, { key, title, artist, language });
+			}
+
+			const notes = [];
+			if (duplicates) notes.push(`${duplicates} repetidas ignoradas`);
+			if (extraColumns) notes.push(`revisa ${extraColumns} filas con columnas de más (usa comillas)`);
+
+			return {
+				// Sorted so that reordering the CSV does not change the cards of a code.
+				songs: [...unique.values()].sort((a, b) => (a.key < b.key ? -1 : 1)),
+				notes: notes.join(", ")
+			};
+		}
+
+		function hashText(text) {
+			let hash = 2166136261;
+			for (let i = 0; i < text.length; i += 1) {
+				hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+			}
+			return hash >>> 0;
+		}
+
+		function createRandom(seed) {
+			let state = hashText(seed);
+			return () => {
+				state = (state + 0x6d2b79f5) | 0;
+				let t = Math.imul(state ^ (state >>> 15), 1 | state);
+				t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+				return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+			};
+		}
+
+		function shuffle(array, random) {
+			for (let i = array.length - 1; i > 0; i -= 1) {
+				const j = Math.floor(random() * (i + 1));
+				[array[i], array[j]] = [array[j], array[i]];
+			}
+			return array;
+		}
+
+		function combinations(n, k) {
+			let result = 1;
+			for (let i = 1; i <= Math.min(k, n - k); i += 1) {
+				result = (result * (n - i + 1)) / i;
+				if (result > MAX_CARDS) return result;
+			}
+			return Math.round(result);
+		}
+
+		// Picks the least used songs for each card and never repeats a set of songs.
+		function buildCards(songCount, perCard, cardCount, random) {
+			const usage = new Array(songCount).fill(0);
+			const seen = new Set();
+			const cards = [];
+
+			while (cards.length < cardCount) {
+				const order = shuffle([...usage.keys()], random).sort((a, b) => usage[a] - usage[b]);
+				const picked = order.slice(0, perCard);
+				const rest = order.slice(perCard);
+				const setKey = () => [...picked].sort((a, b) => a - b).join(",");
+
+				while (seen.has(setKey())) {
+					const i = Math.floor(random() * picked.length);
+					const j = Math.floor(random() * rest.length);
+					[picked[i], rest[j]] = [rest[j], picked[i]];
+				}
+
+				seen.add(setKey());
+				picked.forEach((index) => { usage[index] += 1; });
+				cards.push(shuffle(picked, random));
+			}
+
+			return { cards, usage };
+		}
+
+		function element(tag, className, text) {
+			const node = document.createElement(tag);
+			if (className) node.className = className;
+			if (text) node.textContent = text;
+			return node;
+		}
+
+		function renderSongList() {
+			const collator = new Intl.Collator("es", { sensitivity: "base" });
+			const orderedSongs = [...songs].sort((a, b) => {
+				if (!a.language && b.language) return 1;
+				if (a.language && !b.language) return -1;
+				return collator.compare(a.language, b.language)
+					|| collator.compare(a.title, b.title)
+					|| collator.compare(a.artist, b.artist);
+			});
+			const section = element("section", "song-list");
+			const table = element("table");
+			const header = element("thead");
+			const headerRow = element("tr");
+			for (const label of ["Idioma", "Título", "Artista"]) {
+				const cell = element("th", "", label);
+				cell.scope = "col";
+				headerRow.append(cell);
+			}
+			header.append(headerRow);
+			const body = element("tbody");
+			for (const song of orderedSongs) {
+				const row = element("tr");
+				row.append(
+					element("td", "", song.language || "Sin idioma"),
+					element("td", "", song.title),
+					element("td", "", song.artist)
+				);
+				body.append(row);
+			}
+			table.append(header, body);
+			section.append(element("h2", "", "Listado de canciones"), table);
+			return section;
+		}
+
+		function renderCards(cards, grid, perPage, code, listId, cardTitle) {
+			const page = PAGE_LAYOUTS[perPage];
+			const slotWidth = PAGE_WIDTH_MM / page.cols;
+			const slotHeight = PAGE_HEIGHT_MM / page.rows;
+			const gridWidth = slotWidth - 12;
+			const gridHeight = Math.min(slotHeight - 23, grid.rows * (gridWidth / grid.cols) * 1.25);
+			const fragment = document.createDocumentFragment();
+			let sheet = null;
+
+			cards.forEach((card, cardIndex) => {
+				if (cardIndex % perPage === 0) {
+					sheet = element("div", "sheet");
+					sheet.style.gridTemplateColumns = `repeat(${page.cols}, ${slotWidth}mm)`;
+					sheet.style.gridTemplateRows = `repeat(${page.rows}, ${slotHeight}mm)`;
+					fragment.append(sheet);
+				}
+
+				const cells = element("div", "cells");
+				cells.style.width = `${gridWidth}mm`;
+				cells.style.height = `${gridHeight}mm`;
+				cells.style.gridTemplateColumns = `repeat(${grid.cols}, minmax(0, 1fr))`;
+				cells.style.gridTemplateRows = `repeat(${grid.rows}, minmax(0, 1fr))`;
+
+				const center = grid.free ? Math.floor((grid.rows * grid.cols) / 2) : -1;
+				let next = 0;
+				for (let position = 0; position < grid.rows * grid.cols; position += 1) {
+					if (position === center) {
+						cells.append(element("div", "cell free", "LIBRE"));
+						continue;
+					}
+					const songIndex = card[next];
+					next += 1;
+					const song = songs[songIndex];
+					const text = element("div", "cell-text");
+					text.dataset.song = songIndex;
+					text.append(element("span", "title", song.title), element("span", "artist", song.artist));
+					if (ui.showLanguageCheckbox.checked && song.language) {
+						text.append(element("span", "language", song.language));
+					}
+					const cell = element("div", "cell");
+					cell.append(text);
+					cells.append(cell);
+				}
+
+				const number = String(cardIndex + 1).padStart(3, "0");
+				const cardNode = element("article", "bingo-card");
+				const heading = element("header", "", cardTitle);
+				const availableWidthPt = gridWidth * 72 / 25.4;
+				heading.style.fontSize = `${Math.max(5, Math.min(13, availableWidthPt / (cardTitle.length * 0.62)))}pt`;
+				cardNode.append(
+					heading,
+					cells,
+					element("footer", "", `Cartón ${number} · Código ${code} · Lista ${listId}`)
+				);
+				const slot = element("div", "slot");
+				slot.append(cardNode);
+				sheet.append(slot);
+			});
+
+			fragment.append(renderSongList());
+			ui.preview.replaceChildren(fragment);
+			fitTexts();
+		}
+
+		// All cells have the same size, so each song only needs to be measured once.
+		function fitTexts() {
+			const fitted = new Map();
+			for (const text of ui.preview.querySelectorAll(".cell-text")) {
+				let fit = fitted.get(text.dataset.song);
+				if (!fit) {
+					const cell = text.parentElement;
+					const maxHeight = cell.clientHeight - 6;
+					const overflows = () => text.offsetHeight > maxHeight || text.scrollWidth > text.clientWidth;
+					let size = 16;
+					text.style.fontSize = `${size}pt`;
+					while (size > 6 && overflows()) {
+						size -= 0.5;
+						text.style.fontSize = `${size}pt`;
+					}
+					const wrap = overflows();
+					if (wrap) {
+						text.classList.add("wrap-anywhere");
+						while (size > 4 && overflows()) {
+							size -= 0.5;
+							text.style.fontSize = `${size}pt`;
+						}
+					}
+					fit = { size, wrap };
+					fitted.set(text.dataset.song, fit);
+				}
+				text.style.fontSize = `${fit.size}pt`;
+				text.classList.toggle("wrap-anywhere", fit.wrap);
+			}
+		}
+
+		function setStatus(message, isError = false) {
+			ui.status.textContent = message;
+			ui.status.className = isError ? "error" : "";
+		}
+
+		function fail(message) {
+			ui.preview.replaceChildren();
+			ui.printBtn.disabled = true;
+			setStatus(message, true);
+		}
+
+		function generate() {
+			if (!songs.length) return;
+
+			const grid = GRIDS[ui.gridSelect.value];
+			const perCard = grid.rows * grid.cols - (grid.free ? 1 : 0);
+			const count = Number(ui.countInput.value);
+			const code = ui.codeInput.value.trim().toUpperCase() || newCode();
+			const cardTitle = ui.cardTitleInput.value.trim() || DEFAULT_CARD_TITLE;
+			ui.codeInput.value = code;
+
+			if (!Number.isInteger(count) || count < 1 || count > MAX_CARDS) {
+				fail(`El número de cartones debe estar entre 1 y ${MAX_CARDS}.`);
+				return;
+			}
+			if (songs.length < perCard) {
+				fail(`Hacen falta al menos ${perCard} canciones para esta cuadrícula. Hay ${songs.length}.`);
+				return;
+			}
+			const possible = combinations(songs.length, perCard);
+			if (count > possible) {
+				fail(`Con ${songs.length} canciones solo hay ${possible} cartones distintos de ${perCard}. Añade canciones o reduce cartones.`);
+				return;
+			}
+
+			const { cards, usage } = buildCards(songs.length, perCard, count, createRandom(code));
+			const listId = hashText(songs.map((song) => song.key).join("\n")).toString(36).slice(0, 4).toUpperCase();
+			renderCards(cards, grid, Number(ui.perPageSelect.value), code, listId, cardTitle);
+
+			ui.printBtn.disabled = false;
+			document.title = `bingo-cartones-${code}`;
+			const notes = loadNotes ? ` (${loadNotes})` : "";
+			setStatus(
+				`${songs.length} canciones${notes}. ${count} cartones distintos; ` +
+				`cada canción sale entre ${Math.min(...usage)} y ${Math.max(...usage)} veces.`
+			);
+		}
+
+		function loadCsv(buffer) {
+			const result = readSongs(decodeCsv(buffer));
+			songs = result.songs;
+			loadNotes = result.notes;
+			if (!songs.length) {
+				fail("El CSV no tiene canciones.");
+				return;
+			}
+			generate();
+		}
+
+		function newCode() {
+			return Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join("");
+		}
+
+		ui.csvInput.addEventListener("change", async () => {
+			const [file] = ui.csvInput.files;
+			if (!file) return;
+			try {
+				loadCsv(await file.arrayBuffer());
+			} catch (err) {
+				fail(`No se pudo leer el fichero: ${err.message}`);
+			}
+			// Lets the same file be selected again after editing it.
+			ui.csvInput.value = "";
+		});
+		ui.cardTitleInput.addEventListener("input", generate);
+		ui.cardTitleInput.addEventListener("change", () => {
+			if (!ui.cardTitleInput.value.trim()) ui.cardTitleInput.value = DEFAULT_CARD_TITLE;
+			generate();
+		});
+		[ui.showLanguageCheckbox, ui.gridSelect, ui.perPageSelect, ui.countInput, ui.codeInput].forEach((input) => {
+			input.addEventListener("change", generate);
+		});
+		ui.newCodeBtn.addEventListener("click", () => {
+			ui.codeInput.value = newCode();
+			generate();
+		});
+		ui.printBtn.addEventListener("click", () => window.print());
+
+		(async function init() {
+			ui.codeInput.value = newCode();
+			// Browsers only allow reading songs.csv automatically when served over http.
+			if (location.protocol === "file:") return;
+			try {
+				const response = await fetch("songs.csv", { cache: "no-store" });
+				if (!response.ok) return;
+				const buffer = await response.arrayBuffer();
+				if (buffer.byteLength && !songs.length) loadCsv(buffer);
+			} catch {
+				// The file can still be selected by hand.
+			}
+		})();
+	</script>
+</body>
+</html>
