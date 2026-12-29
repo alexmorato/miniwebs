@@ -161,12 +161,26 @@
 			overflow-wrap: anywhere;
 		}
 
-		.song-list th:first-child {
-			width: 20%;
+		.song-list th.number-column {
+			width: 8%;
+		}
+
+		.song-list th.language-column {
+			width: 16%;
 		}
 
 		.song-list th:last-child {
 			width: 30%;
+		}
+
+		.song-list th.emoji-column {
+			width: 12%;
+		}
+
+		.song-list td.emoji-column {
+			font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+			font-size: 13pt;
+			line-height: 1;
 		}
 
 		.song-list tr {
@@ -246,6 +260,22 @@
 			font-size: 0.72em;
 		}
 
+		.kids-emoji {
+			display: block;
+			font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+			font-size: 3.2em;
+			line-height: 1.18;
+			margin-bottom: 0.04em;
+		}
+
+		.kids-text .title {
+			font-size: 0.65em;
+		}
+
+		.kids-text .language {
+			font-size: 0.55em;
+		}
+
 		.cell.free {
 			background: #ddd;
 			font-weight: 800;
@@ -295,7 +325,7 @@
 		<h1>Generador de cartones - Bingo Musical</h1>
 		<div class="fields">
 			<div class="full">
-				<label for="csvInput">Canciones (songs.csv: titulo,artista,idioma)</label>
+				<label for="csvInput">Canciones (CSV: titulo,artista,idioma,emoji)</label>
 				<input id="csvInput" type="file" accept=".csv,text/csv">
 			</div>
 			<div class="full">
@@ -303,8 +333,12 @@
 				<input id="cardTitleInput" type="text" maxlength="60" value="Bingo Musical">
 			</div>
 			<div class="full checkbox-field">
+				<input id="kidsCheckbox" type="checkbox">
+				<label for="kidsCheckbox">Cartones infantiles</label>
+			</div>
+			<div class="full checkbox-field">
 				<input id="showLanguageCheckbox" type="checkbox">
-				<label for="showLanguageCheckbox">Mostrar el idioma en los cartones</label>
+				<label for="showLanguageCheckbox">Mostrar el idioma en los cartones normales (en infantiles siempre se muestra)</label>
 			</div>
 			<div>
 				<label for="gridSelect">Cuadrícula</label>
@@ -313,6 +347,7 @@
 					<option value="4x4" selected>4 x 4</option>
 					<option value="5x5">5 x 5 (centro libre)</option>
 					<option value="3x5">3 filas x 5 columnas</option>
+					<option value="4x3">4 filas x 3 columnas</option>
 				</select>
 			</div>
 			<div>
@@ -347,7 +382,8 @@
 			"3x3": { rows: 3, cols: 3, free: false },
 			"4x4": { rows: 4, cols: 4, free: false },
 			"5x5": { rows: 5, cols: 5, free: true },
-			"3x5": { rows: 3, cols: 5, free: false }
+			"3x5": { rows: 3, cols: 5, free: false },
+			"4x3": { rows: 4, cols: 3, free: false }
 		};
 		const PAGE_LAYOUTS = {
 			1: { cols: 1, rows: 1 },
@@ -364,6 +400,7 @@
 		const ui = {
 			csvInput: document.getElementById("csvInput"),
 			cardTitleInput: document.getElementById("cardTitleInput"),
+			kidsCheckbox: document.getElementById("kidsCheckbox"),
 			showLanguageCheckbox: document.getElementById("showLanguageCheckbox"),
 			gridSelect: document.getElementById("gridSelect"),
 			perPageSelect: document.getElementById("perPageSelect"),
@@ -377,6 +414,8 @@
 
 		let songs = [];
 		let loadNotes = "";
+		let normalCatalog = null;
+		let catalogVersion = 0;
 
 		function decodeCsv(buffer) {
 			try {
@@ -445,17 +484,20 @@
 			let titleIndex = 0;
 			let artistIndex = 1;
 			let languageIndex = 2;
+			let emojiIndex = -1;
 			let columns = 3;
 
 			const header = (rows[0] || []).map(normalize);
 			const headerTitle = header.findIndex((name) => ["titulo", "title", "cancion", "song"].includes(name));
 			const headerArtist = header.findIndex((name) => ["artista", "artist"].includes(name));
 			const headerLanguage = header.findIndex((name) => ["idioma", "language", "lang"].includes(name));
+			const headerEmoji = header.findIndex((name) => name === "emoji");
 			// A single "cancion" cell could be a real song, so require both names or a lone column.
 			if (headerTitle >= 0 && (headerArtist >= 0 || header.length === 1)) {
 				titleIndex = headerTitle;
 				artistIndex = headerArtist;
 				languageIndex = headerLanguage;
+				emojiIndex = headerEmoji;
 				columns = header.length;
 				rows.shift();
 			}
@@ -467,11 +509,12 @@
 				const title = cells[titleIndex] || "";
 				const artist = cells[artistIndex] || "";
 				const language = languageIndex >= 0 ? cells[languageIndex] || "" : "";
+				const emoji = emojiIndex >= 0 ? cells[emojiIndex] || "" : "";
 				if (!title) continue;
 				if (cells.slice(columns).some(Boolean)) extraColumns += 1;
 				const key = `${normalize(title)}|${normalize(artist)}|${normalize(language)}`;
 				if (unique.has(key)) duplicates += 1;
-				else unique.set(key, { key, title, artist, language });
+				else unique.set(key, { key, title, artist, language, emoji });
 			}
 
 			const notes = [];
@@ -566,17 +609,24 @@
 			const table = element("table");
 			const header = element("thead");
 			const headerRow = element("tr");
-			for (const label of ["Idioma", "Título", "Artista"]) {
-				const cell = element("th", "", label);
+			const showEmoji = ui.kidsCheckbox.checked || songs.some((song) => song.emoji);
+			const labels = showEmoji ? ["N.º", "Idioma", "Emoji", "Título", "Artista"] : ["N.º", "Idioma", "Título", "Artista"];
+			for (const label of labels) {
+				const columnClass = label === "N.º" ? "number-column" : label === "Idioma" ? "language-column" : label === "Emoji" ? "emoji-column" : "";
+				const cell = element("th", columnClass, label);
 				cell.scope = "col";
 				headerRow.append(cell);
 			}
 			header.append(headerRow);
 			const body = element("tbody");
-			for (const song of orderedSongs) {
+			for (const [index, song] of orderedSongs.entries()) {
 				const row = element("tr");
 				row.append(
-					element("td", "", song.language || "Sin idioma"),
+					element("td", "", String(index + 1)),
+					element("td", "", song.language || "Sin idioma")
+				);
+				if (showEmoji) row.append(element("td", "emoji-column", song.emoji));
+				row.append(
 					element("td", "", song.title),
 					element("td", "", song.artist)
 				);
@@ -620,11 +670,18 @@
 					const songIndex = card[next];
 					next += 1;
 					const song = songs[songIndex];
-					const text = element("div", "cell-text");
+					const kids = ui.kidsCheckbox.checked;
+					const text = element("div", kids ? "cell-text kids-text" : "cell-text");
 					text.dataset.song = songIndex;
-					text.append(element("span", "title", song.title), element("span", "artist", song.artist));
-					if (ui.showLanguageCheckbox.checked && song.language) {
-						text.append(element("span", "language", song.language));
+					if (kids) {
+						if (song.emoji) text.append(element("span", "kids-emoji", song.emoji));
+						text.append(element("span", "title", song.title.toLocaleUpperCase("es")));
+						if (song.language) text.append(element("span", "language", song.language.toLocaleUpperCase("es")));
+					} else {
+						text.append(element("span", "title", song.title), element("span", "artist", song.artist));
+						if (ui.showLanguageCheckbox.checked && song.language) {
+							text.append(element("span", "language", song.language));
+						}
 					}
 					const cell = element("div", "cell");
 					cell.append(text);
@@ -651,13 +708,14 @@
 			fitTexts();
 		}
 
-		// All cells have the same size, so each song only needs to be measured once.
 		function fitTexts() {
 			const fitted = new Map();
 			for (const text of ui.preview.querySelectorAll(".cell-text")) {
-				let fit = fitted.get(text.dataset.song);
+				const cell = text.parentElement;
+				// Grid rounding can make cells differ by a fraction of a pixel.
+				const key = `${text.dataset.song}|${text.getBoundingClientRect().width.toFixed(2)}|${cell.getBoundingClientRect().height.toFixed(2)}`;
+				let fit = fitted.get(key);
 				if (!fit) {
-					const cell = text.parentElement;
 					const maxHeight = cell.clientHeight - 6;
 					const overflows = () => text.offsetHeight > maxHeight || text.scrollWidth > text.clientWidth;
 					let size = 16;
@@ -675,7 +733,7 @@
 						}
 					}
 					fit = { size, wrap };
-					fitted.set(text.dataset.song, fit);
+					fitted.set(key, fit);
 				}
 				text.style.fontSize = `${fit.size}pt`;
 				text.classList.toggle("wrap-anywhere", fit.wrap);
@@ -723,7 +781,10 @@
 
 			ui.printBtn.disabled = false;
 			document.title = `bingo-cartones-${code}`;
-			const notes = loadNotes ? ` (${loadNotes})` : "";
+			const missingEmoji = ui.kidsCheckbox.checked ? songs.filter((song) => !song.emoji).length : 0;
+			const details = [loadNotes];
+			if (missingEmoji) details.push(`${missingEmoji} canciones sin emoji`);
+			const notes = details.filter(Boolean).length ? ` (${details.filter(Boolean).join(", ")})` : "";
 			setStatus(
 				`${songs.length} canciones${notes}. ${count} cartones distintos; ` +
 				`cada canción sale entre ${Math.min(...usage)} y ${Math.max(...usage)} veces.`
@@ -745,16 +806,61 @@
 			return Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join("");
 		}
 
+		async function loadCatalogFromServer(filename, version) {
+			try {
+				const response = await fetch(filename, { cache: "no-store" });
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				const buffer = await response.arrayBuffer();
+				if (version === catalogVersion) loadCsv(buffer);
+			} catch (err) {
+				if (version === catalogVersion) {
+					fail(`No se pudo cargar ${filename}: ${err.message}. Selecciónalo manualmente.`);
+				}
+			}
+		}
+
 		ui.csvInput.addEventListener("change", async () => {
 			const [file] = ui.csvInput.files;
 			if (!file) return;
-			try {
-				loadCsv(await file.arrayBuffer());
-			} catch (err) {
-				fail(`No se pudo leer el fichero: ${err.message}`);
-			}
+			const version = ++catalogVersion;
 			// Lets the same file be selected again after editing it.
 			ui.csvInput.value = "";
+			try {
+				const buffer = await file.arrayBuffer();
+				if (version === catalogVersion) loadCsv(buffer);
+			} catch (err) {
+				if (version === catalogVersion) fail(`No se pudo leer el fichero: ${err.message}`);
+			}
+		});
+		ui.kidsCheckbox.addEventListener("change", () => {
+			const version = ++catalogVersion;
+			if (!ui.kidsCheckbox.checked) {
+				songs = normalCatalog ? normalCatalog.songs : [];
+				loadNotes = normalCatalog ? normalCatalog.loadNotes : "";
+				normalCatalog = null;
+				if (songs.length) {
+					generate();
+				} else if (location.protocol !== "file:") {
+					setStatus("Cargando songs.csv...");
+					loadCatalogFromServer("songs.csv", version);
+				} else {
+					fail("Selecciona el fichero songs.csv.");
+				}
+				return;
+			}
+
+			normalCatalog = { songs, loadNotes };
+			songs = [];
+			loadNotes = "";
+			ui.preview.replaceChildren();
+			ui.printBtn.disabled = true;
+			if (location.protocol === "file:") {
+				setStatus("El navegador necesita que selecciones songsKids.csv para abrirlo.");
+				ui.csvInput.click();
+			} else {
+				setStatus("Cargando songsKids.csv...");
+				loadCatalogFromServer("songsKids.csv", version);
+			}
 		});
 		ui.cardTitleInput.addEventListener("input", generate);
 		ui.cardTitleInput.addEventListener("change", () => {
@@ -770,18 +876,10 @@
 		});
 		ui.printBtn.addEventListener("click", () => window.print());
 
-		(async function init() {
+		(function init() {
 			ui.codeInput.value = newCode();
-			// Browsers only allow reading songs.csv automatically when served over http.
 			if (location.protocol === "file:") return;
-			try {
-				const response = await fetch("songs.csv", { cache: "no-store" });
-				if (!response.ok) return;
-				const buffer = await response.arrayBuffer();
-				if (buffer.byteLength && !songs.length) loadCsv(buffer);
-			} catch {
-				// The file can still be selected by hand.
-			}
+			loadCatalogFromServer("songs.csv", catalogVersion);
 		})();
 	</script>
 </body>

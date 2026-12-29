@@ -18,7 +18,25 @@ Web sin dependencias para generar e imprimir los cartones.
 3. Escribe el título que quieras en **Título de los cartones** (por defecto, «Bingo Musical»). Marca **Mostrar el idioma en los cartones** si quieres que aparezca. Elige cuadrícula, cartones por hoja y número de cartones.
 4. Pulsa **Imprimir / Guardar como PDF** (tamaño A4, escala 100 %, márgenes predeterminados).
 
-Al final se añade un listado de todas las canciones, ordenadas por idioma y después por título. Las canciones sin idioma aparecen al final. El listado incluye el idioma aunque no se muestre en los cartones y ocupa más de una página si es necesario.
+La cuadrícula de 4 x 3 tiene 4 filas y 3 columnas, con 12 canciones por cartón.
+
+Al final se añade un listado numerado de todas las canciones, ordenadas por idioma y después por título. Incluye los emojis entre el idioma y el título cuando el catálogo los contiene. Las canciones sin idioma aparecen al final. El listado incluye el idioma aunque no se muestre en los cartones y ocupa más de una página si es necesario.
+
+## Cartones infantiles
+
+Marca **Cartones infantiles**. Si la página se sirve por HTTP, se carga automáticamente `songsKids.csv`; si se abre con doble clic, el navegador pide que selecciones el archivo. En cada casilla se muestra el emoji grande y, debajo, el título y el idioma en mayúsculas. El idioma aparece siempre en este formato; no se muestra el artista.
+
+Para activar la carga automática en tu ordenador, ejecuta en esta carpeta `python -m http.server 8000` y abre `http://localhost:8000/` en el navegador.
+
+Para añadir canciones infantiles, usa la columna `emoji` con encabezado:
+
+```csv
+titulo,artista,idioma,emoji
+El pollito pio,,ESP,🐣
+"Estrellita, ¿dónde estás?",,ESP,⭐
+```
+
+La columna de artista puede dejarse vacía. Si falta algún emoji, la web indica cuántas canciones no lo tienen. Para volver a los cartones normales, desmarca la opción: se recuperará el catálogo que tenías cargado.
 
 ## Código del cartón
 
