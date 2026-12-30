@@ -22,6 +22,8 @@ La cuadrícula de 4 x 3 tiene 4 filas y 3 columnas, con 12 canciones por cartón
 
 Al final se añade un listado numerado de todas las canciones, ordenadas por idioma y después por título. Incluye los emojis entre el idioma y el título cuando el catálogo los contiene. Las canciones sin idioma aparecen al final. El listado incluye el idioma aunque no se muestre en los cartones y ocupa más de una página si es necesario.
 
+Cuando la web carga automáticamente `songs.csv` o `songsKids.csv` por HTTP aparecen los botones de Spotify y Amazon Music para su lista, y el listado impreso incluye códigos QR para abrirlas. Al seleccionar un CSV manualmente no se muestran enlaces ni códigos QR, aunque el archivo tenga el mismo nombre. Para escuchar las listas necesitas conexión y, según el servicio, una cuenta.
+
 ## Cartones infantiles
 
 Marca **Cartones infantiles**. Si la página se sirve por HTTP, se carga automáticamente `songsKids.csv`; si se abre con doble clic, el navegador pide que selecciones el archivo. En cada casilla se muestra el emoji grande y, debajo, el título y el idioma en mayúsculas. El idioma aparece siempre en este formato; no se muestra el artista.

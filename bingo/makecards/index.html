@@ -104,6 +104,22 @@
 			cursor: not-allowed;
 		}
 
+		.playlist-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		.playlist-buttons a {
+			display: inline-block;
+			padding: 10px 14px;
+			border-radius: 10px;
+			background: #0f6ecf;
+			color: #fff;
+			font-weight: 700;
+			text-decoration: none;
+		}
+
 		#status {
 			margin: 12px 0;
 			font-weight: 700;
@@ -185,6 +201,36 @@
 
 		.song-list tr {
 			break-inside: avoid;
+		}
+
+		.playlist-qr {
+			margin-top: 6mm;
+			break-inside: avoid;
+		}
+
+		.playlist-qr h3 {
+			margin: 0 0 3mm;
+			font-size: 12pt;
+		}
+
+		.playlist-codes {
+			display: flex;
+			gap: 10mm;
+		}
+
+		.playlist-codes a {
+			color: #000;
+			text-align: center;
+			text-decoration: none;
+			font-size: 10pt;
+			font-weight: 700;
+		}
+
+		.playlist-codes img {
+			display: block;
+			width: 38mm;
+			height: 38mm;
+			background: #fff;
 		}
 
 		.slot {
@@ -373,6 +419,10 @@
 		</div>
 		<p id="status" role="status">Selecciona el fichero songs.csv.</p>
 		<button id="printBtn" type="button" disabled>Imprimir / Guardar como PDF</button>
+		<div id="playlistPanel" hidden>
+			<p id="playlistHeading"></p>
+			<div id="playlistButtons" class="playlist-buttons"></div>
+		</div>
 	</section>
 
 	<div id="preview"></div>
@@ -396,6 +446,22 @@
 		const MAX_CARDS = 500;
 		const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 		const DEFAULT_CARD_TITLE = "Bingo Musical";
+		const PLAYLISTS = {
+			"songs.csv": {
+				title: "Villancicos",
+				links: [
+					{ name: "Spotify", url: "https://open.spotify.com/playlist/0k8WcXP18LfcNUR685K15n?si=otcfKffSQ-uOzpzEaz09Xg", qr: "qr-villancicos-spotify.svg" },
+					{ name: "Amazon Music", url: "https://music.amazon.es/user-playlists/b3c9a11b2fc348f087872c0bbab2dc93frfr?ref=dm_sh_AokXEhmd7Tp7L3LXmfyq51oa3", qr: "qr-villancicos-amazon.svg" }
+				]
+			},
+			"songskids.csv": {
+				title: "Infantil",
+				links: [
+					{ name: "Spotify", url: "https://open.spotify.com/playlist/1TixPeB8hvdxidl0MZ1cs3?si=y03Cx6DmQlOTLqXOHEbMfw", qr: "qr-infantil-spotify.svg" },
+					{ name: "Amazon Music", url: "https://music.amazon.es/user-playlists/235348e38a294291bfa2513536dd2053engb?ref=dm_sh_yqmJjYeaFqgKZKoEsO3i1sTDC", qr: "qr-infantil-amazon.svg" }
+				]
+			}
+		};
 
 		const ui = {
 			csvInput: document.getElementById("csvInput"),
@@ -409,11 +475,15 @@
 			newCodeBtn: document.getElementById("newCodeBtn"),
 			printBtn: document.getElementById("printBtn"),
 			status: document.getElementById("status"),
-			preview: document.getElementById("preview")
+			preview: document.getElementById("preview"),
+			playlistPanel: document.getElementById("playlistPanel"),
+			playlistHeading: document.getElementById("playlistHeading"),
+			playlistButtons: document.getElementById("playlistButtons")
 		};
 
 		let songs = [];
 		let loadNotes = "";
+		let catalogName = "";
 		let normalCatalog = null;
 		let catalogVersion = 0;
 
@@ -596,6 +666,43 @@
 			return node;
 		}
 
+		function playlistLink(playlist, link) {
+			const anchor = element("a");
+			anchor.href = link.url;
+			anchor.target = "_blank";
+			anchor.rel = "noopener noreferrer";
+			anchor.setAttribute("aria-label", `${playlist.title}: abrir lista en ${link.name}`);
+			return anchor;
+		}
+
+		function renderPlaylistButtons() {
+			const playlist = PLAYLISTS[catalogName];
+			ui.playlistPanel.hidden = !playlist;
+			ui.playlistButtons.replaceChildren();
+			if (!playlist) return;
+			ui.playlistHeading.textContent = `Listas de música: ${playlist.title}`;
+			for (const link of playlist.links) {
+				const anchor = playlistLink(playlist, link);
+				anchor.textContent = link.name;
+				ui.playlistButtons.append(anchor);
+			}
+		}
+
+		function renderPlaylistCodes(playlist) {
+			const section = element("section", "playlist-qr");
+			const codes = element("div", "playlist-codes");
+			for (const link of playlist.links) {
+				const anchor = playlistLink(playlist, link);
+				const image = element("img");
+				image.src = link.qr;
+				image.alt = `Código QR de ${link.name}`;
+				anchor.append(image, document.createTextNode(link.name));
+				codes.append(anchor);
+			}
+			section.append(element("h3", "", `Listas de música: ${playlist.title}`), codes);
+			return section;
+		}
+
 		function renderSongList() {
 			const collator = new Intl.Collator("es", { sensitivity: "base" });
 			const orderedSongs = [...songs].sort((a, b) => {
@@ -634,6 +741,8 @@
 			}
 			table.append(header, body);
 			section.append(element("h2", "", "Listado de canciones"), table);
+			const playlist = PLAYLISTS[catalogName];
+			if (playlist) section.append(renderPlaylistCodes(playlist));
 			return section;
 		}
 
@@ -791,10 +900,12 @@
 			);
 		}
 
-		function loadCsv(buffer) {
+		function loadCsv(buffer, filename) {
 			const result = readSongs(decodeCsv(buffer));
 			songs = result.songs;
 			loadNotes = result.notes;
+			catalogName = songs.length ? filename.toLowerCase() : "";
+			renderPlaylistButtons();
 			if (!songs.length) {
 				fail("El CSV no tiene canciones.");
 				return;
@@ -811,7 +922,7 @@
 				const response = await fetch(filename, { cache: "no-store" });
 				if (!response.ok) throw new Error(`HTTP ${response.status}`);
 				const buffer = await response.arrayBuffer();
-				if (version === catalogVersion) loadCsv(buffer);
+				if (version === catalogVersion) loadCsv(buffer, filename);
 			} catch (err) {
 				if (version === catalogVersion) {
 					fail(`No se pudo cargar ${filename}: ${err.message}. Selecciónalo manualmente.`);
@@ -827,7 +938,7 @@
 			ui.csvInput.value = "";
 			try {
 				const buffer = await file.arrayBuffer();
-				if (version === catalogVersion) loadCsv(buffer);
+				if (version === catalogVersion) loadCsv(buffer, "");
 			} catch (err) {
 				if (version === catalogVersion) fail(`No se pudo leer el fichero: ${err.message}`);
 			}
@@ -837,7 +948,9 @@
 			if (!ui.kidsCheckbox.checked) {
 				songs = normalCatalog ? normalCatalog.songs : [];
 				loadNotes = normalCatalog ? normalCatalog.loadNotes : "";
+				catalogName = normalCatalog ? normalCatalog.catalogName : "";
 				normalCatalog = null;
+				renderPlaylistButtons();
 				if (songs.length) {
 					generate();
 				} else if (location.protocol !== "file:") {
@@ -849,9 +962,11 @@
 				return;
 			}
 
-			normalCatalog = { songs, loadNotes };
+			normalCatalog = { songs, loadNotes, catalogName };
 			songs = [];
 			loadNotes = "";
+			catalogName = "";
+			renderPlaylistButtons();
 			ui.preview.replaceChildren();
 			ui.printBtn.disabled = true;
 			if (location.protocol === "file:") {
